@@ -41,12 +41,19 @@ button:disabled{opacity:.4}
 #modal .eff{font-weight:800;font-size:20px;margin:8px 0}
 .pos{color:#2e7d32}.neg{color:#c62828}
 input{width:100%;font-size:16px;border-radius:10px;border:0;padding:10px 12px;margin-bottom:6px}
+#chatbtn{position:fixed;right:10px;bottom:12px;width:52px;height:52px;border-radius:50%;font-size:24px;padding:0;z-index:8;display:none;box-shadow:0 2px 8px #0008}
+#chatpanel{position:fixed;left:8px;right:8px;bottom:72px;max-width:420px;margin:0 auto;background:#12305a;border:1px solid #2c5a99;border-radius:14px;padding:10px;z-index:8;display:none;font-size:14px}
+#chatpanel .hist{max-height:110px;overflow:auto;margin-bottom:8px;font-size:13px}
+#chatpanel .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#chatpanel .grid button{padding:8px 4px;font-size:13px}
+#toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#ffb300;color:#222;padding:8px 14px;border-radius:20px;font-weight:600;z-index:10;display:none;pointer-events:none;max-width:90vw;font-size:14px}
 #lang{position:fixed;top:4px;right:4px;width:auto;font-size:12px;padding:4px;z-index:5}
 </style>
 </head>
 <body>
 <select id="lang"></select>
 <div id="app"></div>
+<button id="chatbtn">💬</button><div id="chatpanel"></div><div id="toast"></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -152,7 +159,7 @@ let ONLINE=false,HOST=false,peer=null,conns=[],gconn=null,MYIDX=-1,resShown=fals
 const PFX='imperioglobal-';
 function modal(html,label,cb){const m=$('modal');$('mbox').innerHTML=html+'<div class="btns" style="margin-top:12px"><button id="mok">'+(label||U().ok)+'</button></div>';m.style.display='flex';$('mok').onclick=()=>{m.style.display='none';cb&&cb();};}
 function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;localStorage.setItem('ig_lang',lang);document.documentElement.lang=lang;if(G)render();else if(!peer)showSetup();};}
-function resetNet(){try{peer&&peer.destroy();}catch(e){}peer=null;conns=[];gconn=null;ONLINE=false;HOST=false;MYIDX=-1;resShown=false;G=null;}
+function resetNet(){chatLog=[];if(typeof chatBtn==='function'&&$('chatbtn'))chatBtn(false);try{peer&&peer.destroy();}catch(e){}peer=null;conns=[];gconn=null;ONLINE=false;HOST=false;MYIDX=-1;resShown=false;G=null;}
 function leave(){resetNet();showSetup();}
 function showSetup(){G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><div id="lnames"></div><br><br><button id="go" style="width:100%">'+U().start+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><label>'+U().nm1+'</label><input id="pn" maxlength="12" placeholder="J1" value="'+savedName()+'" style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:0"><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
 const drawLN=()=>{const old=[...document.querySelectorAll('.ln')].map(e=>e.value);const n=+$('nh').value;let s='<label>'+U().nmloc+'</label>';for(let i=0;i<n;i++)s+='<input class="ln" maxlength="12" placeholder="J'+(i+1)+'" value="'+clean(old[i])+'" style="width:100%;padding:8px;font-size:15px;border-radius:10px;border:0;margin-bottom:4px">';$('lnames').innerHTML=s;};
@@ -168,14 +175,15 @@ function createRoom(){if(typeof Peer==='undefined'){modal(U().errLib);return;}
  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){createRoom();}else{modal(U().errConn,null,leave);}});
  peer.on('connection',c=>{c.on('open',()=>{if(G||conns.length>=3){c.send({t:'full'});setTimeout(()=>c.close(),300);return;}
   conns.push(c);c.on('data',d=>onHostData(c,d));c.on('close',()=>onHostClose(c));lobbyUpdate(code);});});}
-function lobby(code){$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><h3>'+U().lobbyH+'</h3><div>'+U().share+'</div><div style="font-size:34px;letter-spacing:6px;font-weight:800;margin:10px 0">'+code+'</div><div id="lp"></div><br><button id="st" style="width:100%">'+U().start+'</button><br><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';
+function lobby(code){chatBtn(true);$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><h3>'+U().lobbyH+'</h3><div>'+U().share+'</div><div style="font-size:34px;letter-spacing:6px;font-weight:800;margin:10px 0">'+code+'</div><div id="lp"></div><br><button id="st" style="width:100%">'+U().start+'</button><br><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';
  $('lv').onclick=leave;$('st').onclick=startOnline;lobbyUpdate(code);}
 function lobbyUpdate(code){if(!$('lp'))return;const n=1+conns.length;const nms=[HNAME||'J1'].concat(conns.map((x,k)=>clean(x.pname)||'J'+(k+2)));$('lp').innerHTML=U().pcount+': '+n+'/4<br>'+nms.map(x=>'👤 '+x).join('<br>');$('st').disabled=n<2;
  conns.forEach((c,i)=>{try{c.send({t:'lobby',you:i+1,n:n,names:nms});}catch(e){}});}
 function startOnline(){if(conns.length<1)return;const ps=[];const n=1+conns.length;
  for(let i=0;i<n;i++)ps.push({name:nameFor(i,ps),pid:i===0?'host':conns[i-1].peer,cash:START_CASH,pos:0,cit:0,bot:false,alive:true,skip:false,ins:false,col:PCOL[i]});
  G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;buildBoard();startTurn();}
-function onHostData(c,d){if(!d)return;if(d.t==='hello'){c.pname=clean(d.name);lobbyUpdate();return;}if(!G||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==G.cur)return;doAct(d.a);}
+function onHostData(c,d){if(!d)return;if(d.t==='hello'){c.pname=clean(d.name);lobbyUpdate();return;}
+if(d.t==='chat'){const now=Date.now();if(now-(c.lc||0)<1000||!(d.k>=0&&d.k<CHAT.es.length))return;c.lc=now;const pl=G&&G.ps.find(p=>p.pid===c.peer);const from=pl?pl.name:(clean(c.pname)||'J?');onChat(from,d.k);broadcastRaw({t:'chat',k:d.k,from:from});return;}if(!G||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==G.cur)return;doAct(d.a);}
 function onHostClose(c){conns=conns.filter(x=>x!==c);if(!G){lobbyUpdate();return;}
  const i=G.ps.findIndex(p=>p.pid===c.peer);if(i<0)return;const p=G.ps[i];if(p.bot)return;p.bot=true;log('l_dc',p.name);
  if(G.cur===i&&p.alive&&!G.over){const ph=G.phase;setTimeout(()=>{if(G.cur!==i)return;if(ph==='roll')roll();else if(ph==='buy')skipBuy();else if(ph==='end')endTurn();},400);}
@@ -186,14 +194,15 @@ function joinRoom(code){if(typeof Peer==='undefined'){modal(U().errLib);return;}
  setTimeout(fail,12000);
  peer.on('error',()=>fail());
  peer.on('open',()=>{gconn=peer.connect(PFX+code,{serialization:'json'});
-  gconn.on('open',()=>{opened=true;ONLINE=true;HOST=false;gconn.send({t:'hello',name:GNAME});waitScreen(0);});
+  gconn.on('open',()=>{opened=true;ONLINE=true;HOST=false;gconn.send({t:'hello',name:GNAME});chatBtn(true);waitScreen(0);});
   gconn.on('data',onGuestData);gconn.on('close',()=>{if(ONLINE){modal(U().errConn,null,leave);}});gconn.on('error',()=>fail());});}
 function waitScreen(you,names){$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().waitHost+'</div><br><div>'+(names?names.map((x,k)=>(k===you?'<b>👤 '+clean(x)+'</b>':'👤 '+clean(x))).join('<br>'):'')+'</div><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';$('lv').onclick=leave;}
 function onGuestData(m){if(!m)return;
  if(m.t==='lobby'){MYIDX=m.you;waitScreen(m.you,m.names);}
  else if(m.t==='full'){modal(U().full,null,leave);}
  else if(m.t==='state'){const first=!G;G=m.G;MYIDX=m.you;if(first)buildBoard();render();if(G.over&&!resShown){resShown=true;results();}}
- else if(m.t==='card'){showCard(m);}}
+ else if(m.t==='card'){showCard(m);}
+ else if(m.t==='chat'){onChat(m.from,m.k);}}
 function broadcast(){if(!(ONLINE&&HOST)||!G)return;conns.forEach((c,i)=>{try{c.send({t:'state',G:G,you:i+1});}catch(e){}});}
 function broadcastRaw(m){if(!(ONLINE&&HOST))return;conns.forEach(c=>{try{c.send(m);}catch(e){}});}
 function doAct(a){if(a==='roll')roll();else if(a==='buy')buy();else if(a==='skip')skipBuy();else if(a==='end')endTurn();}
@@ -282,6 +291,25 @@ h+='</div><div id="log">'+G.log.slice(0,6).map(x=>'<div>'+logText(x)+'</div>').j
 $('center').innerHTML=h;
 const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);
 broadcast();}
+const CHATUI={es:{chatT:'Chat rápido',chatX:'Cerrar'},en:{chatT:'Quick chat',chatX:'Close'},fr:{chatT:'Chat rapide',chatX:'Fermer'},it:{chatT:'Chat rapida',chatX:'Chiudi'},pt:{chatT:'Chat rápido',chatX:'Fechar'}};
+Object.keys(CHATUI).forEach(l=>Object.assign(UI[l],CHATUI[l]));
+const CHAT={
+es:['👋 ¡Hola a todos!','👍 ¡Buena jugada!','🍀 ¡Qué suerte!','⏳ ¡Te toca, juega!','😂 Jajaja','👏 ¡Bravo!','😮 ¡Increíble!','🤝 ¡Trato hecho!','🔥 ¡Voy ganando!','😅 ¡Uy!','🏆 ¡Buena partida!','🔁 ¡Revancha!'],
+en:['👋 Hi everyone!','👍 Nice move!','🍀 So lucky!','⏳ Your turn, go!','😂 Haha','👏 Bravo!','😮 Incredible!','🤝 Deal!','🔥 I am winning!','😅 Oops!','🏆 Good game!','🔁 Rematch!'],
+fr:['👋 Salut tout le monde !','👍 Beau coup !','🍀 Quelle chance !','⏳ À toi de jouer !','😂 Haha','👏 Bravo !','😮 Incroyable !','🤝 Marché conclu !','🔥 Je gagne !','😅 Aïe !','🏆 Bonne partie !','🔁 Revanche !'],
+it:['👋 Ciao a tutti!','👍 Bella mossa!','🍀 Che fortuna!','⏳ Tocca a te!','😂 Ahah','👏 Bravo!','😮 Incredibile!','🤝 Affare fatto!','🔥 Sto vincendo!','😅 Ops!','🏆 Bella partita!','🔁 Rivincita!'],
+pt:['👋 Olá pessoal!','👍 Boa jogada!','🍀 Que sorte!','⏳ Sua vez, jogue!','😂 Haha','👏 Bravo!','😮 Incrível!','🤝 Negócio fechado!','🔥 Estou ganhando!','😅 Opa!','🏆 Boa partida!','🔁 Revanche!']};
+let chatLog=[],lastChat=0,toastT=null;
+function chatBtn(v){const b=$('chatbtn');b.style.display=v?'block':'none';if(!v)$('chatpanel').style.display='none';b.onclick=()=>{const p=$('chatpanel');if(p.style.display==='block'){p.style.display='none';}else{chatPanel();p.style.display='block';}};}
+function chatPanel(){const p=$('chatpanel');if(!p)return;let s='<b>'+U().chatT+'</b><div class="hist">'+chatLog.slice(-8).map(e=>'<div><b>'+e.from+'</b>: '+CHAT[lang][e.k]+'</div>').join('')+'</div><div class="grid">';
+CHAT[lang].forEach((t,k)=>{s+='<button data-k="'+k+'">'+t+'</button>';});s+='</div><button class="sec" id="cx" style="width:100%;margin-top:8px">'+U().chatX+'</button>';p.innerHTML=s;
+p.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>sendChat(+b.dataset.k));$('cx').onclick=()=>{p.style.display='none';};}
+function sendChat(k){const now=Date.now();if(now-lastChat<1200||!(k>=0&&k<CHAT.es.length))return;lastChat=now;
+if(HOST){const from=HNAME||'J1';onChat(from,k);broadcastRaw({t:'chat',k:k,from:from});}else if(gconn){try{gconn.send({t:'chat',k:k});}catch(e){}}
+$('chatpanel').style.display='none';}
+function onChat(from,k){if(!(k>=0&&k<CHAT.es.length))return;from=clean(from);chatLog.push({from,k});if(chatLog.length>30)chatLog.shift();
+const t=$('toast');t.innerHTML='<b>'+from+'</b>: '+CHAT[lang][k];t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{t.style.display='none';},3500);
+if($('chatpanel').style.display==='block')chatPanel();}
 setupLang();showSetup();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
