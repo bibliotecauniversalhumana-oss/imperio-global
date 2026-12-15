@@ -50,13 +50,20 @@ input{width:100%;font-size:16px;border-radius:10px;border:0;padding:10px 12px;ma
 #mgr,#trd{position:fixed;inset:0;background:#0b1f3af2;overflow:auto;padding:12px;z-index:8;display:none}
 #mgr .row,#trd .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#12305a;border-radius:10px;padding:8px;margin-bottom:6px;font-size:14px}
 #mgr .row button,#trd .row button{padding:6px 8px;font-size:13px}
+#quiz{position:fixed;inset:0;background:#0b1f3af8;overflow:auto;padding:14px;z-index:8;display:none}
+#quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;background:#1e4a85;color:#fff;font-weight:600}
+#quiz .opt.ok{background:#2e7d32}#quiz .opt.bad{background:#c62828}#quiz .opt:disabled{opacity:1}
+#quiz .fb{font-weight:800;margin-top:8px;font-size:18px}#quiz .ex{background:#12305a;padding:8px;border-radius:10px;margin-top:6px;font-size:14px}
+#quiz .lrow{display:flex;gap:6px}#quiz .lrow button{flex:1;padding:8px}
+#quiz .lcard{background:#12305a;border-radius:12px;padding:10px;margin-top:8px}
+#quiz .bar{height:8px;background:#0b1f3a;border-radius:6px;overflow:hidden;margin:6px 0}#quiz .bar i{display:block;height:100%;background:#ffb300}
 #lang{position:fixed;top:4px;right:4px;width:auto;font-size:12px;padding:4px;z-index:5}
 </style>
 </head>
 <body>
 <select id="lang"></select>
 <div id="app"></div>
-<button id="chatbtn">💬</button><div id="chatpanel"></div><div id="toast"></div><div id="mgr"></div><div id="trd"></div>
+<button id="chatbtn">💬</button><div id="chatpanel"></div><div id="toast"></div><div id="mgr"></div><div id="trd"></div><div id="quiz"></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -162,14 +169,14 @@ function pos(i){if(i<=10)return[10,10-i];if(i<=20)return[10-(i-10),0];if(i<=30)r
 let ONLINE=false,HOST=false,peer=null,conns=[],gconn=null,MYIDX=-1,resShown=false;
 const PFX='imperioglobal-';
 function modal(html,label,cb){const m=$('modal');$('mbox').innerHTML=html+'<div class="btns" style="margin-top:12px"><button id="mok">'+(label||U().ok)+'</button></div>';m.style.display='flex';$('mok').onclick=()=>{m.style.display='none';cb&&cb();};}
-function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;localStorage.setItem('ig_lang',lang);document.documentElement.lang=lang;if(G)render();else if(!peer)showSetup();};}
+function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;localStorage.setItem('ig_lang',lang);document.documentElement.lang=lang;if(LAB)drawLab();if(G)render();else if(!peer)showSetup();};}
 function resetNet(){chatLog=[];if(typeof chatBtn==='function'&&$('chatbtn'))chatBtn(false);try{peer&&peer.destroy();}catch(e){}peer=null;conns=[];gconn=null;ONLINE=false;HOST=false;MYIDX=-1;resShown=false;G=null;}
 function leave(){resetNet();showSetup();}
-function showSetup(){G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><div id="lnames"></div><br><br><button id="go" style="width:100%">'+U().start+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><label>'+U().nm1+'</label><input id="pn" maxlength="12" placeholder="J1" value="'+savedName()+'" style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:0"><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
+function showSetup(){G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><div id="lnames"></div><br><br><button id="go" style="width:100%">'+U().start+'</button><button id="lab" class="sec" style="width:100%;margin-top:8px">🧪 '+U().labT+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><label>'+U().nm1+'</label><input id="pn" maxlength="12" placeholder="J1" value="'+savedName()+'" style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:0"><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
 const drawLN=()=>{const old=[...document.querySelectorAll('.ln')].map(e=>e.value);const n=+$('nh').value;let s='<label>'+U().nmloc+'</label>';for(let i=0;i<n;i++)s+='<input class="ln" maxlength="12" placeholder="J'+(i+1)+'" value="'+clean(old[i])+'" style="width:100%;padding:8px;font-size:15px;border-radius:10px;border:0;margin-bottom:4px">';$('lnames').innerHTML=s;};
 $('nh').onchange=drawLN;drawLN();
 $('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;const names=[...document.querySelectorAll('.ln')].map(e=>clean(e.value));newGame(h,b,names);};
-$('mk').onclick=createRoom;$('jn').onclick=()=>{const c=($('cd').value||'').trim().toUpperCase();if(c.length>=4)joinRoom(c);};}
+$('lab').onclick=openLab;$('mk').onclick=createRoom;$('jn').onclick=()=>{const c=($('cd').value||'').trim().toUpperCase();if(c.length>=4)joinRoom(c);};}
 function newGame(h,b,names){const ps=[];for(let i=0;i<h+b;i++)ps.push({name:i<h?((names&&names[i])||'J'+(i+1)):'Bot'+(i-h+1),cash:START_CASH,pos:0,cit:0,bot:i>=h,alive:true,skip:false,ins:false,col:PCOL[i]});
 G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1,lv:{},mort:{},auction:null};resShown=false;buildBoard();startTurn();}
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
@@ -189,7 +196,7 @@ function startOnline(){if(conns.length<1)return;const ps=[];const n=1+conns.leng
 function onHostData(c,d){if(!d)return;if(d.t==='hello'){c.pname=clean(d.name);lobbyUpdate();return;}
 if(d.t==='chat'){const now=Date.now();if(now-(c.lc||0)<1000||!(d.k>=0&&d.k<CHAT.es.length))return;c.lc=now;const pl=G&&G.ps.find(p=>p.pid===c.peer);const from=pl?pl.name:(clean(c.pname)||'J?');onChat(from,d.k);broadcastRaw({t:'chat',k:d.k,from:from});return;}if(!G||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==actor())return;doAct(String(d.a));}
 function onHostClose(c){conns=conns.filter(x=>x!==c);if(!G){lobbyUpdate();return;}
- const i=G.ps.findIndex(p=>p.pid===c.peer);if(i<0)return;const p=G.ps[i];if(p.bot)return;p.bot=true;log('l_dc',p.name);if(G.phase==='auction'&&G.auction&&G.auction.who===i&&!G.over)setTimeout(aucBot,400);if(G.phase==='trade'&&G.trade){if(G.trade.to===i)setTimeout(tradeBot,400);else if(G.trade.from===i){G.phase=G.trade.prev;G.trade=null;}}
+ const i=G.ps.findIndex(p=>p.pid===c.peer);if(i<0)return;const p=G.ps[i];if(p.bot)return;p.bot=true;log('l_dc',p.name);if(G.phase==='auction'&&G.auction&&G.auction.who===i&&!G.over)setTimeout(aucBot,400);if(G.phase==='trade'&&G.trade){if(G.trade.to===i)setTimeout(tradeBot,400);else if(G.trade.from===i){G.phase=G.trade.prev;G.trade=null;}}if(G.phase==='quiz'&&G.quiz&&G.quiz.who===i)setTimeout(quizBot,400);
  if(G.cur===i&&p.alive&&!G.over){const ph=G.phase;setTimeout(()=>{if(G.cur!==i)return;if(ph==='roll')roll();else if(ph==='buy')skipBuy();else if(ph==='end')endTurn();},400);}
  render();}
 function joinRoom(code){if(typeof Peer==='undefined'){modal(U().errLib);return;}
@@ -209,10 +216,11 @@ function onGuestData(m){if(!m)return;
  else if(m.t==='chat'){onChat(m.from,m.k);}}
 function broadcast(){if(!(ONLINE&&HOST)||!G)return;conns.forEach((c,i)=>{try{c.send({t:'state',G:G,you:i+1});}catch(e){}});}
 function broadcastRaw(m){if(!(ONLINE&&HOST))return;conns.forEach(c=>{try{c.send(m);}catch(e){}});}
-function doAct(a){if(G.phase==='trade'){if(a==='ta')tradeResolve(true);else if(a==='td')tradeResolve(false);return;}
+function doAct(a){if(G.phase==='quiz'){if(/^qa:[0-3]$/.test(a)&&G.quiz)quizAnswer(+a[3]);return;}
+if(G.phase==='trade'){if(a==='ta')tradeResolve(true);else if(a==='td')tradeResolve(false);return;}
 if(G.phase==='auction'){if(a==='pass')auctionAct('pass');else if(a==='bid:10')auctionAct('bid',10);else if(a==='bid:50')auctionAct('bid',50);return;}
 if(a==='roll')roll();else if(a==='buy')buy();else if(a==='skip')skipBuy();else if(a==='end')endTurn();else if(/^[bsmu]:\d+$/.test(a))manage(a[0],+a.slice(2));else if(a.indexOf('tp:')===0)tradePropose(a.slice(3));}
-function actor(){if(G.phase==='trade'&&G.trade)return G.trade.to;return G.phase==='auction'&&G.auction?G.auction.who:G.cur;}
+function actor(){if(G.phase==='quiz'&&G.quiz)return G.quiz.who;if(G.phase==='trade'&&G.trade)return G.trade.to;return G.phase==='auction'&&G.auction?G.auction.who:G.cur;}
 function act(a){if(ONLINE&&!HOST){try{gconn.send({t:'act',a:a});}catch(e){}return;}doAct(a);}
 function myTurn(){if(!G||G.over)return false;const ap=G.ps[actor()];if(ONLINE)return actor()===MYIDX&&!ap.bot;return !ap.bot;}
 function buildBoard(){let h='<h1>🌍 Imperio Global</h1><div id="board">';
@@ -251,7 +259,7 @@ if(t.t==='tax')h+='<div>'+t.amt+'</div>';
 if(G&&(t.t==='city'||t.t==='museum')){const o=G.owners[i];h+='<div>'+U().owner+': '+(o===undefined?U().bank:G.ps[o].name)+'</div>';if(o!==undefined){h+=(lvl(i)?'<div>🏢 '+'★'.repeat(lvl(i))+'</div>':'')+(isMort(i)?'<div>🏦 '+U().mortT+'</div>':'');}}
 modal(h,U().ok);}
 function log(k,...a){G.log.unshift({k:k,a:a});if(G.log.length>30)G.log.pop();}
-function logText(e){return e.k?fmt(U()[e.k],...e.a):e.a[0];}
+function logText(e){if(!e.k)return e.a[0];const a=e.a.slice();if(e.k==='l_quizs'||e.k==='l_quizok'||e.k==='l_quizno')a[1]=U()['s'+a[1]];return fmt(U()[e.k],...a);}
 function cur(){return G.ps[G.cur];}
 function startTurn(){const p=cur();if(!p.alive){return nextTurn();}
 if(p.skip){p.skip=false;log('l_rest',p.name);return nextTurn();}
@@ -272,7 +280,7 @@ if(t.t==='city'||t.t==='museum'){const o=G.owners[i];
 else if(t.t==='tax'){log('l_tax',p.name,t.amt);pay(p,t.amt,null);}
 else if(t.t==='free'){p.cash+=25;log('l_free',p.name,25);}
 else if(t.t==='gorest'){p.pos=10;p.skip=true;log('l_gorest',p.name);}
-else if(t.t==='card'){drawCard();return;}
+else if(t.t==='card'){if(Math.random()<0.4){startQuiz();return;}drawCard();return;}
 if(G.over)return;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);}
 function buy(){const p=cur(),i=p.pos,t=tiles[i];if(G.phase!=='buy')return;p.cash-=t.price;G.owners[i]=G.cur;log('l_buy',p.name,tileName(i),t.price);G.phase='end';render();if(p.bot)setTimeout(endTurn,500);}
 function skipBuy(){if(G.phase!=='buy')return;startAuction();}
@@ -303,7 +311,7 @@ tiles.forEach((t,i)=>{const e=$('t'+i);if(!e)return;const nm=e.querySelector('.n
  $('k'+i).innerHTML=G.ps.map(q=>q.alive&&q.pos===i?'<i style="background:'+q.col+'"></i>':'').join('');});
 let h='';G.ps.forEach((q,i)=>{h+='<div class="pl'+(i===G.cur?' cur':'')+(q.alive?'':' dead')+'"><span class="dot" style="background:'+q.col+'"></span><span>'+q.name+(q.bot?' 🤖':'')+(ONLINE&&i===MYIDX?' ◀':'')+'</span><span>💵'+q.cash+'</span><span>⭐'+q.cit+'</span></div>';});
 const ac=actor(),ap=G.ps[ac];
-h+='<div style="margin:2px 0"><b>'+(G.phase==='auction'?U().aucT+': '+ap.name:G.phase==='trade'?U().trT+': '+ap.name:U().turn+' '+p.name)+'</b> · '+G.round+'/'+MAXR+'</div>';
+h+='<div style="margin:2px 0"><b>'+(G.phase==='auction'?U().aucT+': '+ap.name:G.phase==='trade'?U().trT+': '+ap.name:G.phase==='quiz'?'🧪 '+U().labT+': '+ap.name:U().turn+' '+p.name)+'</b> · '+G.round+'/'+MAXR+'</div>';
 if(G.phase==='auction'&&G.auction){const a=G.auction;h+='<div>🔨 '+tileName(a.i)+' · '+U().curBid+': <b>'+a.bid+'</b>'+(a.bidder>=0?' ('+G.ps[a.bidder].name+')':'')+'</div>';}
 if(G.phase==='trade'&&G.trade){const t=G.trade;const nm=a=>a.length?a.map(tileName).join(', '):'—';
 h+='<div style="font-size:.95em">🤝 <b>'+G.ps[t.from].name+'</b> → <b>'+G.ps[t.to].name+'</b><br>➡ '+nm(t.give)+(t.gc?' +💵'+t.gc:'')+'<br>⬅ '+nm(t.get)+(t.rc?' +💵'+t.rc:'')+'</div>';}
@@ -319,7 +327,7 @@ if(!G.over&&(!ONLINE||HOST))h+='<button class="sec" id="b5" style="flex:0 0 100%
 h+='</div><div id="log">'+G.log.slice(0,6).map(x=>'<div>'+logText(x)+'</div>').join('')+'</div>';
 $('center').innerHTML=h;
 const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);f('ab10',()=>act('bid:10'));f('ab50',()=>act('bid:50'));f('ap',()=>act('pass'));f('bm',openMgr);f('bt',openTrd);f('tya',()=>act('ta'));f('tno',()=>act('td'));
-if(mgrOpen)drawMgr();if(trdOpen)drawTrd();
+if(mgrOpen)drawMgr();if(trdOpen)drawTrd();drawQuizBoard();
 broadcast();}
 const NEWUI={
 es:{aucT:`Subasta`,curBid:`Oferta`,passA:`Retirarse`,mgr:`Propiedades`,mortT:`Hipotecada`,noprops:`No tienes propiedades`,parap:`paráfrasis`,attr:`atribuida`,l_build:`{0} construye en {1} (nivel {2})`,l_sell:`{0} vende una mejora en {1}`,l_mort:`{0} hipoteca {1} (+{2})`,l_unmort:`{0} recupera {1} (-{2})`,l_aucs:`Subasta de {0}`,l_aucw:`{0} gana la subasta de {1} por {2}`,l_aucn:`Nadie compró {0}`},
@@ -430,6 +438,92 @@ $('trd').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{tg(TB.get,
 $('trd').querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.c.split(':');TB[k]=Math.max(0,TB[k]+(+d));drawTrd();});
 if($('tp'))$('tp').onclick=()=>{act('tp:'+TB.to+':'+TB.give.join(',')+':'+TB.gc+':'+TB.get.join(',')+':'+TB.rc);closeTrd();};
 $('tc').onclick=closeTrd;}
+const LABUI={
+es:{labT:`Laboratorio`,sm:`Matemáticas`,sf:`Física`,sq:`Química`,sa:`Mixto`,lvT:`Nivel`,lvA:`Todos`,qOk:`¡Correcto!`,qNo:`Incorrecto`,next:`Continuar`,qN:`Pregunta {0}/{1}`,mast:`Dominio`,streakT:`Días seguidos`,xp:`Puntos`,sumT:`Resumen`,again:`Otra ronda`,menu:`Menú`,l_quizs:`{0} entra al laboratorio de {1}`,l_quizok:`{0} acierta en {1} (+{2})`,l_quizno:`{0} falla en {1}`},
+en:{labT:`Lab`,sm:`Mathematics`,sf:`Physics`,sq:`Chemistry`,sa:`Mixed`,lvT:`Level`,lvA:`All`,qOk:`Correct!`,qNo:`Incorrect`,next:`Continue`,qN:`Question {0}/{1}`,mast:`Mastery`,streakT:`Day streak`,xp:`Points`,sumT:`Summary`,again:`Another round`,menu:`Menu`,l_quizs:`{0} enters the {1} lab`,l_quizok:`{0} answers {1} correctly (+{2})`,l_quizno:`{0} misses a {1} question`},
+fr:{labT:`Laboratoire`,sm:`Mathématiques`,sf:`Physique`,sq:`Chimie`,sa:`Mixte`,lvT:`Niveau`,lvA:`Tous`,qOk:`Correct !`,qNo:`Incorrect`,next:`Continuer`,qN:`Question {0}/{1}`,mast:`Maîtrise`,streakT:`Jours de suite`,xp:`Points`,sumT:`Résumé`,again:`Une autre manche`,menu:`Menu`,l_quizs:`{0} entre au labo de {1}`,l_quizok:`{0} répond juste en {1} (+{2})`,l_quizno:`{0} se trompe en {1}`},
+it:{labT:`Laboratorio`,sm:`Matematica`,sf:`Fisica`,sq:`Chimica`,sa:`Misto`,lvT:`Livello`,lvA:`Tutti`,qOk:`Corretto!`,qNo:`Sbagliato`,next:`Continua`,qN:`Domanda {0}/{1}`,mast:`Padronanza`,streakT:`Giorni di fila`,xp:`Punti`,sumT:`Riepilogo`,again:`Un altro round`,menu:`Menu`,l_quizs:`{0} entra nel laboratorio di {1}`,l_quizok:`{0} risponde bene in {1} (+{2})`,l_quizno:`{0} sbaglia in {1}`},
+pt:{labT:`Laboratório`,sm:`Matemática`,sf:`Física`,sq:`Química`,sa:`Misto`,lvT:`Nível`,lvA:`Todos`,qOk:`Correto!`,qNo:`Incorreto`,next:`Continuar`,qN:`Pergunta {0}/{1}`,mast:`Domínio`,streakT:`Dias seguidos`,xp:`Pontos`,sumT:`Resumo`,again:`Outra rodada`,menu:`Menu`,l_quizs:`{0} entra no laboratório de {1}`,l_quizok:`{0} acerta em {1} (+{2})`,l_quizno:`{0} erra em {1}`}};
+Object.keys(LABUI).forEach(l=>Object.assign(UI[l],LABUI[l]));
+const LK=['es','en','fr','it','pt'];
+const mkq=(s,lv,q,o,e)=>({s,lv,a:0,q:Object.fromEntries(LK.map((l,i)=>[l,q[i]])),o,e:Array.isArray(e)?Object.fromEntries(LK.map((l,i)=>[l,e[i]])):e});
+const LABQ=[
+mkq('m',1,[`¿Cuánto es el 15 % de 200?`,`What is 15% of 200?`,`Combien font 15 % de 200 ?`,`Quanto fa il 15% di 200?`,`Quanto é 15% de 200?`],['30','15','25','20'],`200 × 0.15 = 30`),
+mkq('m',1,[`Una camisa cuesta 80 y tiene 25 % de descuento. ¿Cuál es el precio final?`,`A shirt costs 80 and has a 25% discount. What is the final price?`,`Une chemise coûte 80 avec 25 % de remise. Quel est le prix final ?`,`Una camicia costa 80 con il 25% di sconto. Qual è il prezzo finale?`,`Uma camisa custa 80 e tem 25% de desconto. Qual é o preço final?`],['60','55','65','20'],`80 − 80 × 0.25 = 60`),
+mkq('m',1,[`Si x + 12 = 30, ¿cuánto vale x?`,`If x + 12 = 30, what is x?`,`Si x + 12 = 30, combien vaut x ?`,`Se x + 12 = 30, quanto vale x?`,`Se x + 12 = 30, quanto vale x?`],['18','42','17','22'],`x = 30 − 12 = 18`),
+mkq('m',2,[`Depositas 1000 al 10 % anual con interés compuesto. ¿Cuánto tendrás en 2 años?`,`You deposit 1000 at 10% annual compound interest. How much will you have in 2 years?`,`Tu déposes 1000 à 10 % d'intérêt composé par an. Combien auras-tu dans 2 ans ?`,`Depositi 1000 al 10% annuo con interesse composto. Quanto avrai tra 2 anni?`,`Você deposita 1000 a 10% ao ano com juros compostos. Quanto terá em 2 anos?`],['1210','1200','1100','1220'],`1000 × 1.1² = 1210`),
+mkq('m',2,[`¿Cuál es el área de un círculo de radio 5? (usa π ≈ 3.14)`,`What is the area of a circle with radius 5? (use π ≈ 3.14)`,`Quelle est l'aire d'un cercle de rayon 5 ? (π ≈ 3.14)`,`Qual è l'area di un cerchio di raggio 5? (usa π ≈ 3.14)`,`Qual é a área de um círculo de raio 5? (use π ≈ 3.14)`],['78.5','31.4','15.7','25'],`A = π · r² = 3.14 × 25 = 78.5`),
+mkq('m',2,[`¿Cuál es el promedio de 6, 8, 10 y 12?`,`What is the average of 6, 8, 10 and 12?`,`Quelle est la moyenne de 6, 8, 10 et 12 ?`,`Qual è la media di 6, 8, 10 e 12?`,`Qual é a média de 6, 8, 10 e 12?`],['9','10','8','11'],`(6 + 8 + 10 + 12) / 4 = 36 / 4 = 9`),
+mkq('m',3,[`Resuelve: 2x − 5 = 3x + 1`,`Solve: 2x − 5 = 3x + 1`,`Résous : 2x − 5 = 3x + 1`,`Risolvi: 2x − 5 = 3x + 1`,`Resolva: 2x − 5 = 3x + 1`],['x = −6','x = 6','x = −4','x = 4'],`2x − 3x = 1 + 5 → −x = 6 → x = −6`),
+mkq('m',3,[`Lanzas una moneda 3 veces. ¿Cuál es la probabilidad de obtener 3 caras?`,`You flip a coin 3 times. What is the probability of getting 3 heads?`,`Tu lances une pièce 3 fois. Quelle est la probabilité d'obtenir 3 fois face ?`,`Lanci una moneta 3 volte. Qual è la probabilità di ottenere 3 teste?`,`Você lança uma moeda 3 vezes. Qual é a probabilidade de obter 3 caras?`],['1/8','1/3','1/6','3/8'],`(1/2)³ = 1/8`),
+mkq('f',1,[`¿En qué unidad se mide la fuerza en el Sistema Internacional?`,`In which unit is force measured in the SI?`,`Dans quelle unité mesure-t-on la force dans le SI ?`,`In quale unità si misura la forza nel SI?`,`Em qual unidade a força é medida no SI?`],['N','J','W','Pa'],[`La fuerza se mide en newtons (N): 1 N = 1 kg·m/s². J es energía, W es potencia y Pa es presión.`,`Force is measured in newtons (N): 1 N = 1 kg·m/s². J is energy, W is power and Pa is pressure.`,`La force se mesure en newtons (N) : 1 N = 1 kg·m/s². J est l'énergie, W la puissance et Pa la pression.`,`La forza si misura in newton (N): 1 N = 1 kg·m/s². J è energia, W potenza e Pa pressione.`,`A força é medida em newtons (N): 1 N = 1 kg·m/s². J é energia, W é potência e Pa é pressão.`]),
+mkq('f',1,[`¿Cuál es aproximadamente la aceleración de la gravedad en la superficie de la Tierra?`,`What is the approximate acceleration due to gravity at Earth's surface?`,`Quelle est approximativement l'accélération de la pesanteur à la surface de la Terre ?`,`Qual è all'incirca l'accelerazione di gravità sulla superficie terrestre?`,`Qual é aproximadamente a aceleração da gravidade na superfície da Terra?`],['9.8 m/s²','1.6 m/s²','98 m/s²','3.7 m/s²'],`g ≈ 9.8 m/s²  (🌙 1.6 · ♂ 3.7)`),
+mkq('f',1,[`Una bombilla de 100 W está encendida 10 horas. ¿Cuánta energía consume?`,`A 100 W bulb is on for 10 hours. How much energy does it use?`,`Une ampoule de 100 W reste allumée 10 heures. Quelle énergie consomme-t-elle ?`,`Una lampadina da 100 W resta accesa 10 ore. Quanta energia consuma?`,`Uma lâmpada de 100 W fica acesa por 10 horas. Quanta energia consome?`],['1 kWh','10 kWh','0.1 kWh','100 kWh'],`100 W × 10 h = 1000 Wh = 1 kWh`),
+mkq('f',2,[`Un auto recorre 150 km en 2 horas. ¿Cuál es su velocidad media?`,`A car travels 150 km in 2 hours. What is its average speed?`,`Une voiture parcourt 150 km en 2 heures. Quelle est sa vitesse moyenne ?`,`Un'auto percorre 150 km in 2 ore. Qual è la sua velocità media?`,`Um carro percorre 150 km em 2 horas. Qual é sua velocidade média?`],['75 km/h','300 km/h','50 km/h','152 km/h'],`v = d / t = 150 / 2 = 75 km/h`),
+mkq('f',2,[`Según la ley de Ohm, si V = 12 V y R = 4 Ω, ¿cuánto vale la corriente?`,`By Ohm's law, if V = 12 V and R = 4 Ω, what is the current?`,`D'après la loi d'Ohm, si V = 12 V et R = 4 Ω, quel est le courant ?`,`Secondo la legge di Ohm, se V = 12 V e R = 4 Ω, quanto vale la corrente?`,`Pela lei de Ohm, se V = 12 V e R = 4 Ω, quanto vale a corrente?`],['3 A','48 A','0.33 A','8 A'],`I = V / R = 12 / 4 = 3 A`),
+mkq('f',2,[`¿Cuál es la energía cinética de un objeto de 2 kg que se mueve a 3 m/s?`,`What is the kinetic energy of a 2 kg object moving at 3 m/s?`,`Quelle est l'énergie cinétique d'un objet de 2 kg se déplaçant à 3 m/s ?`,`Qual è l'energia cinetica di un oggetto di 2 kg che si muove a 3 m/s?`,`Qual é a energia cinética de um objeto de 2 kg a 3 m/s?`],['9 J','6 J','18 J','3 J'],`Ec = ½ · m · v² = ½ · 2 · 9 = 9 J`),
+mkq('f',3,[`Sueltas un objeto desde el reposo. Sin rozamiento y con g = 10 m/s², ¿qué velocidad tiene a los 3 s?`,`You drop an object from rest. With no friction and g = 10 m/s², what is its speed after 3 s?`,`Tu lâches un objet sans vitesse initiale. Sans frottement et avec g = 10 m/s², quelle est sa vitesse après 3 s ?`,`Lasci cadere un oggetto da fermo. Senza attrito e con g = 10 m/s², che velocità ha dopo 3 s?`,`Você solta um objeto do repouso. Sem atrito e com g = 10 m/s², qual a velocidade após 3 s?`],['30 m/s','15 m/s','3 m/s','45 m/s'],`v = g · t = 10 × 3 = 30 m/s`),
+mkq('f',3,[`Si duplicas la velocidad de un objeto, su energía cinética se multiplica por:`,`If you double an object's speed, its kinetic energy is multiplied by:`,`Si tu doubles la vitesse d'un objet, son énergie cinétique est multipliée par :`,`Se raddoppi la velocità di un oggetto, la sua energia cinetica si moltiplica per:`,`Se você dobra a velocidade de um objeto, sua energia cinética se multiplica por:`],['× 4','× 2','× 1','× 0.5'],`Ec ∝ v² → (2v)² = 4v²`),
+mkq('q',1,[`¿Cuál es la fórmula química del agua?`,`What is the chemical formula of water?`,`Quelle est la formule chimique de l'eau ?`,`Qual è la formula chimica dell'acqua?`,`Qual é a fórmula química da água?`],['H₂O','CO₂','NaCl','O₂'],`H₂O = 2 H + 1 O`),
+mkq('q',1,[`¿Cuál es el símbolo químico del oro?`,`What is the chemical symbol for gold?`,`Quel est le symbole chimique de l'or ?`,`Qual è il simbolo chimico dell'oro?`,`Qual é o símbolo químico do ouro?`],['Au','Ag','Go','Or'],`Au = aurum`),
+mkq('q',1,[`¿Cuál es el símbolo químico del sodio?`,`What is the chemical symbol for sodium?`,`Quel est le symbole chimique du sodium ?`,`Qual è il simbolo chimico del sodio?`,`Qual é o símbolo químico do sódio?`],['Na','S','So','N'],`Na = natrium`),
+mkq('q',2,[`¿Cuántos protones tiene un átomo de carbono (número atómico Z = 6)?`,`How many protons does a carbon atom have (atomic number Z = 6)?`,`Combien de protons possède un atome de carbone (numéro atomique Z = 6) ?`,`Quanti protoni ha un atomo di carbonio (numero atomico Z = 6)?`,`Quantos prótons tem um átomo de carbono (número atômico Z = 6)?`],['6','12','4','14'],`Z = 6`),
+mkq('q',2,[`¿Cuál es el pH de una solución neutra a 25 °C?`,`What is the pH of a neutral solution at 25 °C?`,`Quel est le pH d'une solution neutre à 25 °C ?`,`Qual è il pH di una soluzione neutra a 25 °C?`,`Qual é o pH de uma solução neutra a 25 °C?`],['7','0','14','1'],[`pH &lt; 7 es ácido, pH = 7 es neutro y pH &gt; 7 es básico.`,`pH &lt; 7 is acidic, pH = 7 is neutral and pH &gt; 7 is basic.`,`pH &lt; 7 : acide ; pH = 7 : neutre ; pH &gt; 7 : basique.`,`pH &lt; 7 è acido, pH = 7 è neutro e pH &gt; 7 è basico.`,`pH &lt; 7 é ácido, pH = 7 é neutro e pH &gt; 7 é básico.`]),
+mkq('q',2,[`¿Cuál es la masa molar del NaCl? (Na = 23, Cl = 35.5)`,`What is the molar mass of NaCl? (Na = 23, Cl = 35.5)`,`Quelle est la masse molaire de NaCl ? (Na = 23, Cl = 35.5)`,`Qual è la massa molare del NaCl? (Na = 23, Cl = 35.5)`,`Qual é a massa molar do NaCl? (Na = 23, Cl = 35.5)`],['58.5 g/mol','23 g/mol','35.5 g/mol','81 g/mol'],`23 + 35.5 = 58.5 g/mol`),
+mkq('q',3,[`Balancea la ecuación: H₂ + O₂ → H₂O. ¿Qué coeficientes corresponden (en ese orden)?`,`Balance the equation: H₂ + O₂ → H₂O. Which coefficients are right (in that order)?`,`Équilibre l'équation : H₂ + O₂ → H₂O. Quels coefficients conviennent (dans cet ordre) ?`,`Bilancia l'equazione: H₂ + O₂ → H₂O. Quali coefficienti vanno bene (in quest'ordine)?`,`Balanceie a equação: H₂ + O₂ → H₂O. Quais coeficientes (nessa ordem)?`],['2, 1, 2','1, 1, 1','2, 2, 1','1, 2, 2'],`2 H₂ + O₂ → 2 H₂O  (4 H · 2 O)`),
+mkq('q',3,[`¿Cuántos moles hay en 36 g de agua? (M = 18 g/mol)`,`How many moles are in 36 g of water? (M = 18 g/mol)`,`Combien de moles y a-t-il dans 36 g d'eau ? (M = 18 g/mol)`,`Quante moli ci sono in 36 g di acqua? (M = 18 g/mol)`,`Quantos mols há em 36 g de água? (M = 18 g/mol)`],['2 mol','0.5 mol','18 mol','36 mol'],`n = m / M = 36 / 18 = 2 mol`)
+];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function expl(q){return typeof q.e==='string'?q.e:q.e[lang];}
+function quizHTML(q,order,ak){let s='<div style="font-size:13px;opacity:.8">'+(q.s==='m'?'📐 ':q.s==='f'?'⚡ ':'🧪 ')+U()['s'+q.s]+' · '+'★'.repeat(q.lv)+'</div><h3 style="margin:6px 0">'+q.q[lang]+'</h3>';
+order.forEach((oi,k)=>{let c='opt';if(ak>=0){if(oi===q.a)c+=' ok';else if(k===ak)c+=' bad';}s+='<button class="'+c+'" data-k="'+k+'"'+(ak>=0?' disabled':'')+'>'+q.o[oi]+'</button>';});
+if(ak>=0){const ok=order[ak]===q.a;s+='<div class="fb '+(ok?'pos':'neg')+'">'+(ok?'✅ '+U().qOk:'❌ '+U().qNo)+'</div><div class="ex">💡 '+expl(q)+'</div>';}
+return s;}
+let QS={key:'',k:-1,sent:false};
+function startQuiz(){const p=cur(),qi=Math.floor(Math.random()*LABQ.length);G.quiz={qi,order:shuf([0,1,2,3]),who:G.cur};G.phase='quiz';log('l_quizs',p.name,LABQ[qi].s);render();if(p.bot)setTimeout(quizBot,900);}
+function quizBot(){const z=G.quiz;if(!z||G.phase!=='quiz'||G.over)return;if(!G.ps[z.who].bot)return;const q=LABQ[z.qi];
+const good=Math.random()<[0,0.85,0.65,0.45][q.lv];let k=z.order.indexOf(q.a);if(!good){const w=[0,1,2,3].filter(x=>x!==k);k=w[Math.floor(Math.random()*3)];}quizAnswer(k);}
+function quizAnswer(k){const z=G.quiz;if(!z||G.phase!=='quiz'||!(k>=0&&k<4))return;const q=LABQ[z.qi],p=G.ps[z.who],ok=z.order[k]===q.a;
+const rw=ok?20*q.lv:0;p.cash+=rw;if(ok&&q.lv===3)p.cit+=1;log(ok?'l_quizok':'l_quizno',p.name,q.s,rw);G.quiz=null;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);}
+function drawQuizBoard(){const el=$('quiz');if(LAB)return;
+if(G&&G.phase==='quiz'&&G.quiz&&!G.over&&myTurn()){const key=G.round+':'+G.cur+':'+G.quiz.qi;if(QS.key!==key)QS={key,k:-1,sent:false};
+ if(QS.sent){el.style.display='none';return;}
+ const q=LABQ[G.quiz.qi];let s='<h3>🧪 '+U().labT+'</h3>'+quizHTML(q,G.quiz.order,QS.k);
+ if(QS.k>=0){const ok=G.quiz.order[QS.k]===q.a;s+='<div>'+(ok?'+'+20*q.lv+' '+U().cash+(q.lv===3?' · +1 '+U().cit:''):'')+'</div><button id="qn" style="width:100%;margin-top:10px">'+U().next+'</button>';}
+ el.innerHTML=s;el.style.display='block';
+ el.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>{if(QS.k>=0)return;QS.k=+b.dataset.k;drawQuizBoard();});
+ if($('qn'))$('qn').onclick=()=>{const k=QS.k;QS.sent=true;el.style.display='none';act('qa:'+k);};}
+else{el.style.display='none';}}
+let LAB=null;
+function labLoad(){try{return JSON.parse(localStorage.getItem('ig_lab')||'{}');}catch(e){return {};}}
+function labSave(d){try{localStorage.setItem('ig_lab',JSON.stringify(d));}catch(e){}}
+const DAY=86400000,INTV=[0,1,3,7,14];
+function mastery(d,x){const ids=LABQ.map((q,i)=>i).filter(i=>LABQ[i].s===x);const n=ids.filter(i=>d.box&&d.box[i]>=3).length;return Math.round(100*n/ids.length);}
+function streakNow(d){if(!d.last)return 0;const t=new Date().toISOString().slice(0,10),y=new Date(Date.now()-DAY).toISOString().slice(0,10);return (d.last===t||d.last===y)?(d.streak||0):0;}
+function pickList(d,subj,lv){const now=Date.now();d.box=d.box||{};d.due=d.due||{};
+const ids=LABQ.map((q,i)=>i).filter(i=>(subj==='a'||LABQ[i].s===subj)&&(lv===0||LABQ[i].lv===lv));
+const pr=i=>d.box[i]===undefined?1:(d.box[i]===0?0:(d.due[i]<=now?2:3));
+return shuf(ids).sort((a,b)=>pr(a)-pr(b)).slice(0,10);}
+function openLab(){LAB={screen:'menu',lv:0};drawLab();}
+function closeLab(){LAB=null;$('quiz').style.display='none';}
+function startLab(subj){const d=labLoad();const list=pickList(d,subj,LAB.lv);if(!list.length)return;LAB={screen:'play',lv:LAB.lv,subj,list,i:0,ok:0,xp:0,k:-1,order:shuf([0,1,2,3])};drawLab();}
+function labRecord(ok,q,id){const d=labLoad();d.box=d.box||{};d.due=d.due||{};const due=d.box[id]===undefined||d.box[id]===0||d.due[id]<=Date.now();const b=ok?(due?Math.min((d.box[id]||0)+1,4):d.box[id]):0;d.box[id]=b;if(!ok||due)d.due[id]=Date.now()+INTV[b]*DAY;if(ok){d.xp=(d.xp||0)+10*q.lv;LAB.xp+=10*q.lv;LAB.ok++;}labSave(d);}
+function labFinish(){const d=labLoad(),t=new Date().toISOString().slice(0,10);if(d.last!==t){const y=new Date(Date.now()-DAY).toISOString().slice(0,10);d.streak=(d.last===y)?(d.streak||0)+1:1;d.last=t;}labSave(d);LAB.screen='sum';drawLab();}
+function drawLab(){const el=$('quiz');if(!LAB){el.style.display='none';return;}el.style.display='block';const d=labLoad();let s='';
+if(LAB.screen==='menu'){s='<h3>🧪 '+U().labT+'</h3><div>🔥 '+U().streakT+': <b>'+streakNow(d)+'</b> · ⭐ '+U().xp+': <b>'+(d.xp||0)+'</b></div><div style="margin:10px 0 4px">'+U().lvT+':</div><div class="lrow">'+[0,1,2,3].map(l=>'<button data-lv="'+l+'"'+(LAB.lv===l?'':' class="sec"')+'>'+(l?'★'.repeat(l):U().lvA)+'</button>').join('')+'</div>';
+ ['m','f','q'].forEach(x=>{const mp=mastery(d,x);s+='<div class="lcard"><div><b>'+(x==='m'?'📐 ':x==='f'?'⚡ ':'🧪 ')+U()['s'+x]+'</b> '+(mp>=75?'🏅':'')+'</div><div class="bar"><i style="width:'+mp+'%"></i></div><small>'+U().mast+': '+mp+'%</small><button data-s="'+x+'" style="width:100%;margin-top:6px">'+U().start+'</button></div>';});
+ s+='<button data-s="a" style="width:100%;margin-top:8px">🎲 '+U().sa+'</button><button class="sec" id="lx" style="width:100%;margin-top:8px">'+U().chatX+'</button>';}
+else if(LAB.screen==='play'){const id=LAB.list[LAB.i],q=LABQ[id];s='<div>'+fmt(U().qN,LAB.i+1,LAB.list.length)+' · ⭐ '+LAB.xp+'</div>'+quizHTML(q,LAB.order,LAB.k);
+ if(LAB.k>=0)s+='<button id="ln" style="width:100%;margin-top:10px">'+U().next+'</button>';s+='<button class="sec" id="lm" style="width:100%;margin-top:8px">'+U().menu+'</button>';}
+else{s='<h3>🏁 '+U().sumT+'</h3><div style="font-size:22px">✅ '+LAB.ok+' / '+LAB.list.length+'</div><div>⭐ +'+LAB.xp+' · 🔥 '+U().streakT+': <b>'+streakNow(d)+'</b></div>'+['m','f','q'].map(x=>'<div>'+U()['s'+x]+': '+mastery(d,x)+'%'+(mastery(d,x)>=75?' 🏅':'')+'</div>').join('')+'<button id="la" style="width:100%;margin-top:10px">'+U().again+'</button><button class="sec" id="lm" style="width:100%;margin-top:8px">'+U().menu+'</button>';}
+el.innerHTML=s;
+el.querySelectorAll('button[data-lv]').forEach(b=>b.onclick=()=>{LAB.lv=+b.dataset.lv;drawLab();});
+el.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startLab(b.dataset.s));
+el.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>{if(LAB.k>=0)return;const k=+b.dataset.k,id=LAB.list[LAB.i],q=LABQ[id];LAB.k=k;labRecord(LAB.order[k]===q.a,q,id);drawLab();});
+if($('ln'))$('ln').onclick=()=>{LAB.i++;LAB.k=-1;LAB.order=shuf([0,1,2,3]);if(LAB.i>=LAB.list.length)labFinish();else drawLab();};
+if($('lx'))$('lx').onclick=closeLab;
+if($('lm'))$('lm').onclick=()=>{LAB={screen:'menu',lv:LAB.lv||0};drawLab();};
+if($('la'))$('la').onclick=()=>startLab(LAB.subj);}
 const CHATUI={es:{chatT:'Chat rápido',chatX:'Cerrar'},en:{chatT:'Quick chat',chatX:'Close'},fr:{chatT:'Chat rapide',chatX:'Fermer'},it:{chatT:'Chat rapida',chatX:'Chiudi'},pt:{chatT:'Chat rápido',chatX:'Fechar'}};
 Object.keys(CHATUI).forEach(l=>Object.assign(UI[l],CHATUI[l]));
 const CHAT={
