@@ -47,13 +47,16 @@ input{width:100%;font-size:16px;border-radius:10px;border:0;padding:10px 12px;ma
 #chatpanel .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #chatpanel .grid button{padding:8px 4px;font-size:13px}
 #toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#ffb300;color:#222;padding:8px 14px;border-radius:20px;font-weight:600;z-index:10;display:none;pointer-events:none;max-width:90vw;font-size:14px}
+#mgr{position:fixed;inset:0;background:#0b1f3af2;overflow:auto;padding:12px;z-index:8;display:none}
+#mgr .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#12305a;border-radius:10px;padding:8px;margin-bottom:6px;font-size:14px}
+#mgr .row button{padding:6px 8px;font-size:13px}
 #lang{position:fixed;top:4px;right:4px;width:auto;font-size:12px;padding:4px;z-index:5}
 </style>
 </head>
 <body>
 <select id="lang"></select>
 <div id="app"></div>
-<button id="chatbtn">💬</button><div id="chatpanel"></div><div id="toast"></div>
+<button id="chatbtn">💬</button><div id="chatpanel"></div><div id="toast"></div><div id="mgr"></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -167,7 +170,7 @@ $('nh').onchange=drawLN;drawLN();
 $('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;const names=[...document.querySelectorAll('.ln')].map(e=>clean(e.value));newGame(h,b,names);};
 $('mk').onclick=createRoom;$('jn').onclick=()=>{const c=($('cd').value||'').trim().toUpperCase();if(c.length>=4)joinRoom(c);};}
 function newGame(h,b,names){const ps=[];for(let i=0;i<h+b;i++)ps.push({name:i<h?((names&&names[i])||'J'+(i+1)):'Bot'+(i-h+1),cash:START_CASH,pos:0,cit:0,bot:i>=h,alive:true,skip:false,ins:false,col:PCOL[i]});
-G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;buildBoard();startTurn();}
+G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1,lv:{},mort:{},auction:null};resShown=false;buildBoard();startTurn();}
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 function createRoom(){if(typeof Peer==='undefined'){modal(U().errLib);return;}
  if($('pn'))HNAME=getName();const code=genCode();resetNet();peer=new Peer(PFX+code);
@@ -181,11 +184,11 @@ function lobbyUpdate(code){if(!$('lp'))return;const n=1+conns.length;const nms=[
  conns.forEach((c,i)=>{try{c.send({t:'lobby',you:i+1,n:n,names:nms});}catch(e){}});}
 function startOnline(){if(conns.length<1)return;const ps=[];const n=1+conns.length;
  for(let i=0;i<n;i++)ps.push({name:nameFor(i,ps),pid:i===0?'host':conns[i-1].peer,cash:START_CASH,pos:0,cit:0,bot:false,alive:true,skip:false,ins:false,col:PCOL[i]});
- G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;buildBoard();startTurn();}
+ G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1,lv:{},mort:{},auction:null};resShown=false;buildBoard();startTurn();}
 function onHostData(c,d){if(!d)return;if(d.t==='hello'){c.pname=clean(d.name);lobbyUpdate();return;}
-if(d.t==='chat'){const now=Date.now();if(now-(c.lc||0)<1000||!(d.k>=0&&d.k<CHAT.es.length))return;c.lc=now;const pl=G&&G.ps.find(p=>p.pid===c.peer);const from=pl?pl.name:(clean(c.pname)||'J?');onChat(from,d.k);broadcastRaw({t:'chat',k:d.k,from:from});return;}if(!G||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==G.cur)return;doAct(d.a);}
+if(d.t==='chat'){const now=Date.now();if(now-(c.lc||0)<1000||!(d.k>=0&&d.k<CHAT.es.length))return;c.lc=now;const pl=G&&G.ps.find(p=>p.pid===c.peer);const from=pl?pl.name:(clean(c.pname)||'J?');onChat(from,d.k);broadcastRaw({t:'chat',k:d.k,from:from});return;}if(!G||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==actor())return;doAct(String(d.a));}
 function onHostClose(c){conns=conns.filter(x=>x!==c);if(!G){lobbyUpdate();return;}
- const i=G.ps.findIndex(p=>p.pid===c.peer);if(i<0)return;const p=G.ps[i];if(p.bot)return;p.bot=true;log('l_dc',p.name);
+ const i=G.ps.findIndex(p=>p.pid===c.peer);if(i<0)return;const p=G.ps[i];if(p.bot)return;p.bot=true;log('l_dc',p.name);if(G.phase==='auction'&&G.auction&&G.auction.who===i&&!G.over)setTimeout(aucBot,400);
  if(G.cur===i&&p.alive&&!G.over){const ph=G.phase;setTimeout(()=>{if(G.cur!==i)return;if(ph==='roll')roll();else if(ph==='buy')skipBuy();else if(ph==='end')endTurn();},400);}
  render();}
 function joinRoom(code){if(typeof Peer==='undefined'){modal(U().errLib);return;}
@@ -205,9 +208,11 @@ function onGuestData(m){if(!m)return;
  else if(m.t==='chat'){onChat(m.from,m.k);}}
 function broadcast(){if(!(ONLINE&&HOST)||!G)return;conns.forEach((c,i)=>{try{c.send({t:'state',G:G,you:i+1});}catch(e){}});}
 function broadcastRaw(m){if(!(ONLINE&&HOST))return;conns.forEach(c=>{try{c.send(m);}catch(e){}});}
-function doAct(a){if(a==='roll')roll();else if(a==='buy')buy();else if(a==='skip')skipBuy();else if(a==='end')endTurn();}
+function doAct(a){if(G.phase==='auction'){if(a==='pass')auctionAct('pass');else if(a==='bid:10')auctionAct('bid',10);else if(a==='bid:50')auctionAct('bid',50);return;}
+if(a==='roll')roll();else if(a==='buy')buy();else if(a==='skip')skipBuy();else if(a==='end')endTurn();else if(/^[bsmu]:\d+$/.test(a))manage(a[0],+a.slice(2));}
+function actor(){return G.phase==='auction'&&G.auction?G.auction.who:G.cur;}
 function act(a){if(ONLINE&&!HOST){try{gconn.send({t:'act',a:a});}catch(e){}return;}doAct(a);}
-function myTurn(){if(!G||G.over)return false;if(ONLINE)return G.cur===MYIDX&&!cur().bot;return !cur().bot;}
+function myTurn(){if(!G||G.over)return false;const ap=G.ps[actor()];if(ONLINE)return actor()===MYIDX&&!ap.bot;return !ap.bot;}
 function buildBoard(){let h='<h1>🌍 Imperio Global</h1><div id="board">';
 tiles.forEach((t,i)=>{const[r,c]=pos(i);let ic='',nm='',pr='',bar='';
 if(t.t==='city'){bar='<div class="bar" style="background:'+CCOL[t.c]+'"></div>';nm=t.n;pr=t.price;}
@@ -219,15 +224,29 @@ h+='<div class="tile" id="t'+i+'" style="grid-row:'+(r+1)+';grid-column:'+(c+1)+
 h+='<div id="center"></div></div>';$('app').innerHTML=h;
 document.querySelectorAll('.tile').forEach(e=>e.onclick=()=>tileInfo(+e.dataset.i));}
 function tileName(i){const t=tiles[i];if(t.n)return t.n;const m={start:'tStart',rest:'tRest',free:'tFree',gorest:'tGo',tax:'tTax',card:'tCard'};return U()[m[t.t]];}
-function rentOf(i){const t=tiles[i],o=G.owners[i];if(o===undefined)return 0;
+function groupOf(i){const t=tiles[i];return CITIES.filter(c=>c[2]===t.c).map(c=>c[0]);}
+function lvl(i){return (G.lv&&G.lv[i])||0;}
+function isMort(i){return !!(G.mort&&G.mort[i]);}
+function bcost(i){return Math.round(tiles[i].price*0.5/10)*10;}
+function fullGroup(i,o){return groupOf(i).every(k=>G.owners[k]===o);}
+function canBuild(i,pi){const t=tiles[i];return t.t==='city'&&G.owners[i]===pi&&fullGroup(i,pi)&&groupOf(i).every(k=>!isMort(k))&&lvl(i)<3&&lvl(i)===Math.min(...groupOf(i).map(lvl))&&G.ps[pi].cash>=bcost(i);}
+function canSell(i){const t=tiles[i];return t.t==='city'&&lvl(i)>0&&lvl(i)===Math.max(...groupOf(i).map(lvl));}
+function canMort(i){const t=tiles[i];return !isMort(i)&&(t.t==='museum'||groupOf(i).every(k=>lvl(k)===0));}
+function canUnmort(i,pi){return isMort(i)&&G.ps[pi].cash>=Math.round(tiles[i].price*0.55);}
+function rentOf(i){const t=tiles[i],o=G.owners[i];if(o===undefined||isMort(i))return 0;
 if(t.t==='museum'){const n=MUSEUMS.filter(m=>G.owners[m[0]]===o).length;return 25*Math.pow(2,n-1);}
-const all=CITIES.filter(c=>c[2]===t.c).every(c=>G.owners[c[0]]===o);return t.rent*(all?2:1);}
-function net(p){const idx=G.ps.indexOf(p);let s=p.cash;for(const k in G.owners)if(G.owners[k]===idx)s+=tiles[k].price;return s;}
+const L=lvl(i);if(L>0)return t.rent*[1,4,7,11][L];return t.rent*(fullGroup(i,o)?2:1);}
+function liquidate(p,need){const idx=G.ps.indexOf(p);let guard=0;
+while(p.cash<need&&guard++<80){let best=-1,bl=0;for(const k in G.owners)if(G.owners[k]===idx&&lvl(+k)>bl){bl=lvl(+k);best=+k;}
+ if(best>=0){G.lv[best]=lvl(best)-1;p.cash+=bcost(best)/2;log('l_sell',p.name,tileName(best));continue;}
+ let m=-1;for(const k in G.owners)if(G.owners[k]===idx&&!isMort(+k)){m=+k;break;}
+ if(m<0)break;G.mort[m]=1;p.cash+=tiles[m].price/2;log('l_mort',p.name,tileName(m),tiles[m].price/2);}}
+function net(p){const idx=G.ps.indexOf(p);let s=p.cash;for(const k in G.owners)if(G.owners[k]===idx)s+=tiles[k].price*(isMort(+k)?0.5:1)+lvl(+k)*bcost(+k);return Math.round(s);}
 function tileInfo(i){const t=tiles[i];let h='<h3>'+tileName(i)+'</h3>';
 if(t.t==='city'){h+='<div>'+U().c[t.c]+'</div><div>'+U().price+': '+t.price+'</div><div>'+U().rent+': '+t.rent+'</div>';}
 if(t.t==='museum'){h+='<div>'+U().price+': '+t.price+'</div><div>'+U().rent+': 25 / 50 / 100 / 200</div><div>'+U().visitors+': '+t.vis.toLocaleString(lang)+'</div>';}
 if(t.t==='tax')h+='<div>'+t.amt+'</div>';
-if(G&&(t.t==='city'||t.t==='museum')){const o=G.owners[i];h+='<div>'+U().owner+': '+(o===undefined?U().bank:G.ps[o].name)+'</div>';}
+if(G&&(t.t==='city'||t.t==='museum')){const o=G.owners[i];h+='<div>'+U().owner+': '+(o===undefined?U().bank:G.ps[o].name)+'</div>';if(o!==undefined){h+=(lvl(i)?'<div>🏢 '+'★'.repeat(lvl(i))+'</div>':'')+(isMort(i)?'<div>🏦 '+U().mortT+'</div>':'');}}
 modal(h,U().ok);}
 function log(k,...a){G.log.unshift({k:k,a:a});if(G.log.length>30)G.log.pop();}
 function logText(e){return e.k?fmt(U()[e.k],...e.a):e.a[0];}
@@ -240,8 +259,8 @@ function roll(){if(G.phase!=='roll'||G.over)return;const p=cur();const a=1+Math.
 log(null,'🎲 '+p.name+': '+a+'+'+b);const old=p.pos;p.pos=(p.pos+a+b)%40;
 if(old+a+b>=40){p.cash+=SALARY;log('l_start',p.name,SALARY);}
 land();}
-function pay(p,amt,to){const paid=Math.min(Math.max(p.cash,0),amt);p.cash-=amt;if(to)to.cash+=paid;
-if(p.cash<0){p.alive=false;p.cash=0;const idx=G.ps.indexOf(p);for(const k in G.owners)if(G.owners[k]===idx)delete G.owners[k];log('l_bank',p.name);checkWin();}}
+function pay(p,amt,to){if(p.cash<amt)liquidate(p,amt);const paid=Math.min(Math.max(p.cash,0),amt);p.cash-=amt;if(to)to.cash+=paid;
+if(p.cash<0){p.alive=false;p.cash=0;const idx=G.ps.indexOf(p);for(const k in G.owners)if(G.owners[k]===idx){delete G.owners[k];delete G.lv[k];delete G.mort[k];}log('l_bank',p.name);checkWin();}}
 function checkWin(){const al=G.ps.filter(x=>x.alive);if(al.length===1){G.over=true;log('l_win',al[0].name);render();setTimeout(results,300);}}
 function land(){const p=cur(),i=p.pos,t=tiles[i],idx=G.cur;
 if(t.t==='city'||t.t==='museum'){const o=G.owners[i];
@@ -254,11 +273,11 @@ else if(t.t==='gorest'){p.pos=10;p.skip=true;log('l_gorest',p.name);}
 else if(t.t==='card'){drawCard();return;}
 if(G.over)return;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);}
 function buy(){const p=cur(),i=p.pos,t=tiles[i];if(G.phase!=='buy')return;p.cash-=t.price;G.owners[i]=G.cur;log('l_buy',p.name,tileName(i),t.price);G.phase='end';render();if(p.bot)setTimeout(endTurn,500);}
-function skipBuy(){if(G.phase!=='buy')return;G.phase='end';render();if(cur().bot)setTimeout(endTurn,500);}
+function skipBuy(){if(G.phase!=='buy')return;startAuction();}
 function endTurn(){if(G.phase!=='end'||G.over)return;nextTurn();}
 function cardHtml(ev){const c=CARDS[ev.i];const[title,text]=c.tx[lang].split('|');
  const eff=(ev.m?'<span class="'+(ev.m>0?'pos':'neg')+'">'+(ev.m>0?'+':'')+ev.m+' '+U().cash+'</span>':'')+(ev.c?' <span class="pos">+'+ev.c+' '+U().cit+'</span>':'');
- return '<small>'+U().edu+(ev.p?' · '+ev.p:'')+'</small><h3>🎓 '+title+'</h3><div>'+text+'</div><div class="eff">'+eff+'</div>'+(ev.n?'<div class="pos">'+U().waived+'</div>':'');}
+ return '<small>'+U().edu+(ev.p?' · '+ev.p:'')+'</small><h3>🎓 '+title+'</h3><div>'+text+'</div><div class="eff">'+eff+'</div>'+(ev.n?'<div class="pos">'+U().waived+'</div>':'')+wisHtml(ev.w);}
 function showCard(ev){modal(cardHtml(ev),U().ok);}
 function drawCard(){const p=cur(),idx=Math.floor(Math.random()*CARDS.length),c=CARDS[idx];
 log('l_card',p.name);let m=c.m||0,note=false;
@@ -268,29 +287,96 @@ if(m<0&&p.ins&&!c.ins){m=0;p.ins=false;note=true;}
 if(c.ins)p.ins=true;
 const cit=c.c||0;
 const fin=()=>{if(m>=0)p.cash+=m;else pay(p,-m,null);p.cit+=cit;if(G.over)return;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);};
-const ev={t:'card',i:idx,m:m,c:cit,n:note,p:p.name};
+const ev={t:'card',i:idx,m:m,c:cit,n:note,p:p.name,w:Math.floor(Math.random()*WIS.length)};
 if(ONLINE){fin();broadcastRaw(ev);showCard(ev);return;}
 if(p.bot){fin();return;}
 modal(cardHtml(ev),U().ok,fin);}
 function results(){const rows=G.ps.map((p,i)=>({p,n:p.alive?net(p):0})).sort((a,b)=>b.n-a.n);
 let h='<h3>🏆 '+U().results+'</h3><div><b>'+U().winner+': '+rows[0].p.name+'</b></div><br>';
 rows.forEach(r=>{h+='<div>'+r.p.name+' — '+U().net+': '+r.n+' · '+U().cit+': '+r.p.cit+'</div>';});
-G.over=true;if(ONLINE&&HOST)broadcast();modal(h,U().newgame,leave);}
+h+=wisHtml((G.round*7)%WIS.length);G.over=true;if(ONLINE&&HOST)broadcast();modal(h,U().newgame,leave);}
 function render(){if(!G)return;const p=cur();
 tiles.forEach((t,i)=>{const e=$('t'+i);if(!e)return;const nm=e.querySelector('.nm');if(!t.n)nm.textContent=tileName(i);
  const o=G.owners[i];e.style.boxShadow=o!==undefined?'inset 0 -5px 0 '+G.ps[o].col+', inset 0 0 0 2px '+G.ps[o].col:'none';
  $('k'+i).innerHTML=G.ps.map(q=>q.alive&&q.pos===i?'<i style="background:'+q.col+'"></i>':'').join('');});
 let h='';G.ps.forEach((q,i)=>{h+='<div class="pl'+(i===G.cur?' cur':'')+(q.alive?'':' dead')+'"><span class="dot" style="background:'+q.col+'"></span><span>'+q.name+(q.bot?' 🤖':'')+(ONLINE&&i===MYIDX?' ◀':'')+'</span><span>💵'+q.cash+'</span><span>⭐'+q.cit+'</span></div>';});
-h+='<div style="margin:2px 0"><b>'+U().turn+' '+p.name+'</b> · '+G.round+'/'+MAXR+'</div><div class="btns">';
+const ac=actor(),ap=G.ps[ac];
+h+='<div style="margin:2px 0"><b>'+(G.phase==='auction'?U().aucT+': '+ap.name:U().turn+' '+p.name)+'</b> · '+G.round+'/'+MAXR+'</div>';
+if(G.phase==='auction'&&G.auction){const a=G.auction;h+='<div>🔨 '+tileName(a.i)+' · '+U().curBid+': <b>'+a.bid+'</b>'+(a.bidder>=0?' ('+G.ps[a.bidder].name+')':'')+'</div>';}
+h+='<div class="btns">';
 if(myTurn()){
  if(G.phase==='roll')h+='<button id="b1">🎲 '+U().roll+'</button>';
  if(G.phase==='buy'){const t=tiles[p.pos];h+='<button id="b2">'+fmt(U().buyq,tileName(p.pos),t.price)+'</button><button class="sec" id="b3">'+U().skip+'</button>';}
- if(G.phase==='end')h+='<button id="b4">'+U().end+'</button>';}
+ if(G.phase==='end')h+='<button id="b4">'+U().end+'</button>';
+ if(G.phase==='auction'&&G.auction){const a=G.auction;[10,50].forEach(n=>{if(a.bid+n<=ap.cash)h+='<button id="ab'+n+'">+'+n+'</button>';});h+='<button class="sec" id="ap">'+U().passA+'</button>';}
+ if(G.phase==='roll'||G.phase==='end')h+='<button class="sec" id="bm">🏗️ '+U().mgr+'</button>';}
 if(!G.over&&(!ONLINE||HOST))h+='<button class="sec" id="b5" style="flex:0 0 100%">'+U().finish+'</button>';
 h+='</div><div id="log">'+G.log.slice(0,6).map(x=>'<div>'+logText(x)+'</div>').join('')+'</div>';
 $('center').innerHTML=h;
-const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);
+const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);f('ab10',()=>act('bid:10'));f('ab50',()=>act('bid:50'));f('ap',()=>act('pass'));f('bm',openMgr);
+if(mgrOpen)drawMgr();
 broadcast();}
+const NEWUI={
+es:{aucT:`Subasta`,curBid:`Oferta`,passA:`Retirarse`,mgr:`Propiedades`,mortT:`Hipotecada`,noprops:`No tienes propiedades`,parap:`paráfrasis`,attr:`atribuida`,l_build:`{0} construye en {1} (nivel {2})`,l_sell:`{0} vende una mejora en {1}`,l_mort:`{0} hipoteca {1} (+{2})`,l_unmort:`{0} recupera {1} (-{2})`,l_aucs:`Subasta de {0}`,l_aucw:`{0} gana la subasta de {1} por {2}`,l_aucn:`Nadie compró {0}`},
+en:{aucT:`Auction`,curBid:`Bid`,passA:`Drop out`,mgr:`Properties`,mortT:`Mortgaged`,noprops:`You own no properties`,parap:`paraphrase`,attr:`attributed`,l_build:`{0} builds on {1} (level {2})`,l_sell:`{0} sells an upgrade on {1}`,l_mort:`{0} mortgages {1} (+{2})`,l_unmort:`{0} redeems {1} (-{2})`,l_aucs:`Auction for {0}`,l_aucw:`{0} wins the auction for {1} at {2}`,l_aucn:`Nobody bought {0}`},
+fr:{aucT:`Enchère`,curBid:`Offre`,passA:`Se retirer`,mgr:`Propriétés`,mortT:`Hypothéquée`,noprops:`Tu n'as aucune propriété`,parap:`paraphrase`,attr:`attribuée`,l_build:`{0} construit à {1} (niveau {2})`,l_sell:`{0} vend une amélioration à {1}`,l_mort:`{0} hypothèque {1} (+{2})`,l_unmort:`{0} rachète {1} (-{2})`,l_aucs:`Enchère pour {0}`,l_aucw:`{0} remporte l'enchère de {1} pour {2}`,l_aucn:`Personne n'a acheté {0}`},
+it:{aucT:`Asta`,curBid:`Offerta`,passA:`Ritirati`,mgr:`Proprietà`,mortT:`Ipotecata`,noprops:`Non hai proprietà`,parap:`parafrasi`,attr:`attribuita`,l_build:`{0} costruisce a {1} (livello {2})`,l_sell:`{0} vende un miglioramento a {1}`,l_mort:`{0} ipoteca {1} (+{2})`,l_unmort:`{0} riscatta {1} (-{2})`,l_aucs:`Asta per {0}`,l_aucw:`{0} vince l'asta di {1} per {2}`,l_aucn:`Nessuno ha comprato {0}`},
+pt:{aucT:`Leilão`,curBid:`Lance`,passA:`Desistir`,mgr:`Propriedades`,mortT:`Hipotecada`,noprops:`Você não tem propriedades`,parap:`paráfrase`,attr:`atribuída`,l_build:`{0} constrói em {1} (nível {2})`,l_sell:`{0} vende uma melhoria em {1}`,l_mort:`{0} hipoteca {1} (+{2})`,l_unmort:`{0} resgata {1} (-{2})`,l_aucs:`Leilão de {0}`,l_aucw:`{0} vence o leilão de {1} por {2}`,l_aucn:`Ninguém comprou {0}`}};
+Object.keys(NEWUI).forEach(l=>Object.assign(UI[l],NEWUI[l]));
+const BOOK={Prov:{es:'Proverbios',en:'Proverbs',fr:'Proverbes',it:'Proverbi',pt:'Provérbios'},Col:{es:'Colosenses',en:'Colossians',fr:'Colossiens',it:'Colossesi',pt:'Colossenses'},Luc:{es:'Lucas',en:'Luke',fr:'Luc',it:'Luca',pt:'Lucas'},Ecl:{es:'Eclesiastés',en:'Ecclesiastes',fr:'Ecclésiaste',it:'Ecclesiaste',pt:'Eclesiastes'}};
+const wq=(a,es,en,fr,it,pt)=>({a,tx:{es,en,fr,it,pt}});
+const wv=(b,r,es,en,fr,it,pt)=>({v:b,r,tx:{es,en,fr,it,pt}});
+const WIS=[
+wq('Benjamin Franklin','Un centavo ahorrado es un centavo ganado.','A penny saved is a penny earned.','Un sou économisé est un sou gagné.','Un soldo risparmiato è un soldo guadagnato.','Um centavo poupado é um centavo ganho.'),
+wq('Warren Buffett','No ahorres lo que queda después de gastar; gasta lo que queda después de ahorrar.','Do not save what is left after spending; spend what is left after saving.','N\'épargne pas ce qui reste après avoir dépensé ; dépense ce qui reste après avoir épargné.','Non risparmiare ciò che resta dopo aver speso; spendi ciò che resta dopo aver risparmiato.','Não poupe o que sobra depois de gastar; gaste o que sobra depois de poupar.'),
+wq('Thomas Edison','El genio es 1 % inspiración y 99 % transpiración.','Genius is 1% inspiration and 99% perspiration.','Le génie, c\'est 1 % d\'inspiration et 99 % de transpiration.','Il genio è 1% ispirazione e 99% traspirazione.','O gênio é 1% inspiração e 99% transpiração.'),
+wq('Benjamin Franklin','Una inversión en conocimiento paga el mejor interés.','An investment in knowledge pays the best interest.','Un investissement dans le savoir rapporte les meilleurs intérêts.','Un investimento in conoscenza paga il miglior interesse.','Um investimento em conhecimento paga os melhores juros.'),
+wq('Nelson Mandela','Todo parece imposible hasta que se hace.','It always seems impossible until it is done.','Cela semble toujours impossible jusqu\'à ce que ce soit fait.','Sembra sempre impossibile finché non viene fatto.','Parece sempre impossível até ser feito.'),
+wq('Henry Ford','Reunirse es un comienzo; seguir juntos es progresar; trabajar juntos es el éxito.','Coming together is a beginning; keeping together is progress; working together is success.','Se réunir est un début ; rester ensemble est un progrès ; travailler ensemble est la réussite.','Ritrovarsi è un inizio; restare insieme è un progresso; lavorare insieme è un successo.','Reunir-se é um começo; manter-se unido é progresso; trabalhar unido é sucesso.'),
+wq('Confucio','No importa lo lento que vayas, siempre que no te detengas.','It does not matter how slowly you go as long as you do not stop.','Peu importe la lenteur, pourvu que tu ne t\'arrêtes pas.','Non importa quanto vai piano, purché non ti fermi.','Não importa o quão devagar você vá, desde que não pare.'),
+wv('Prov','22:7','El que pide prestado queda sujeto a quien le presta.','The borrower is servant to the lender.','L\'emprunteur est l\'esclave du prêteur.','Chi prende in prestito è servo di chi presta.','Quem toma emprestado é servo de quem empresta.'),
+wv('Prov','21:5','Los planes del diligente llevan a la abundancia.','The plans of the diligent lead to abundance.','Les projets de l\'homme diligent mènent à l\'abondance.','I piani dell\'uomo diligente portano all\'abbondanza.','Os planos do diligente levam à abundância.'),
+wv('Prov','6:6-8','Mira a la hormiga: en el verano prepara su alimento.','Look at the ant: in summer she prepares her food.','Regarde la fourmi : en été elle prépare sa nourriture.','Guarda la formica: d\'estate prepara il suo cibo.','Olhe a formiga: no verão ela prepara o seu alimento.'),
+wv('Prov','13:11','La riqueza juntada poco a poco crece.','Wealth gathered little by little grows.','La richesse amassée peu à peu s\'accroît.','La ricchezza accumulata a poco a poco cresce.','A riqueza juntada pouco a pouco cresce.'),
+wv('Prov','11:25','El generoso prosperará; quien ayuda a otros será ayudado.','The generous will prosper; whoever refreshes others will be refreshed.','Celui qui donne généreusement prospérera ; celui qui désaltère sera désaltéré.','Chi è generoso prospererà; chi disseta sarà dissetato.','O generoso prosperará; quem revigora os outros será revigorado.'),
+wv('Prov','11:1','La balanza falsa es abominable; el peso justo agrada.','False scales are an abomination; honest weights are a delight.','La balance fausse est une horreur ; le poids juste est un plaisir.','La bilancia falsa è un abominio; il peso giusto è gradito.','A balança falsa é abominável; o peso justo agrada.'),
+wv('Col','3:23','Todo lo que hagan, háganlo de corazón.','Whatever you do, work at it with all your heart.','Quoi que vous fassiez, faites-le de tout votre cœur.','Qualunque cosa facciate, fatela di cuore.','Tudo o que fizerem, façam de todo o coração.'),
+wv('Luc','16:10','Quien es fiel en lo poco, también lo es en lo mucho.','Whoever is faithful in little is faithful in much.','Celui qui est fidèle dans les petites choses l\'est aussi dans les grandes.','Chi è fedele nel poco è fedele anche nel molto.','Quem é fiel no pouco também é fiel no muito.'),
+wv('Ecl','11:2','Reparte tu porción entre siete, y aun entre ocho.','Divide your portion among seven, or even eight.','Partage ton bien en sept, et même en huit.','Dividi la tua porzione in sette, anzi in otto parti.','Reparta a sua porção entre sete, e até oito.'),
+wv('Prov','14:23','En todo trabajo hay ganancia.','In all labor there is profit.','Tout travail procure un profit.','In ogni fatica c\'è profitto.','Em todo trabalho há lucro.')];
+function wisHtml(w){const x=WIS[w];if(!x)return '';const who=x.v?BOOK[x.v][lang]+' '+x.r:x.a;
+return '<div style="margin-top:10px;padding:8px;border-left:4px solid #ffb300;background:#fff8e1;font-size:13px"><i>'+(x.v?'📖 ':'💬 ')+'“'+x.tx[lang]+'”</i><br><b>— '+who+'</b> <small>('+(x.v?U().parap:U().attr)+')</small></div>';}
+let mgrOpen=false;
+function manage(k,i){if(G.phase!=='roll'&&G.phase!=='end')return;const p=cur(),pi=G.cur;if(G.owners[i]!==pi)return;const t=tiles[i];
+if(k==='b'&&canBuild(i,pi)){p.cash-=bcost(i);G.lv[i]=lvl(i)+1;log('l_build',p.name,tileName(i),G.lv[i]);}
+else if(k==='s'&&canSell(i)){p.cash+=bcost(i)/2;G.lv[i]=lvl(i)-1;log('l_sell',p.name,tileName(i));}
+else if(k==='m'&&canMort(i)){const v=t.price/2;p.cash+=v;G.mort[i]=1;log('l_mort',p.name,tileName(i),v);}
+else if(k==='u'&&canUnmort(i,pi)){const v=Math.round(t.price*0.55);p.cash-=v;delete G.mort[i];log('l_unmort',p.name,tileName(i),v);}
+else return;render();}
+function openMgr(){mgrOpen=true;$('mgr').style.display='block';drawMgr();}
+function closeMgr(){mgrOpen=false;$('mgr').style.display='none';}
+function drawMgr(){if(!G){closeMgr();return;}const me=ONLINE?MYIDX:G.cur;const can=myTurn()&&(G.phase==='roll'||G.phase==='end');
+const mine=Object.keys(G.owners).filter(k=>G.owners[k]===me).map(Number).sort((a,b)=>a-b);
+let s='<h3>🏗️ '+U().mgr+' · 💵'+(G.ps[me]?G.ps[me].cash:0)+'</h3>';if(!mine.length)s+='<div>'+U().noprops+'</div>';
+mine.forEach(i=>{const t=tiles[i];s+='<div class="row"><b style="flex:1;min-width:110px">'+tileName(i)+(lvl(i)?' '+'★'.repeat(lvl(i)):'')+(isMort(i)?' 🏦':'')+'</b>';
+ const bt=(a,txt,ok)=>'<button data-a="'+a+':'+i+'"'+(can&&ok?'':' disabled')+'>'+txt+'</button>';
+ if(t.t==='city'){s+=bt('b','🏗️ -'+bcost(i),canBuild(i,me))+bt('s','🔨 +'+bcost(i)/2,canSell(i));}
+ s+=isMort(i)?bt('u','↩ -'+Math.round(t.price*0.55),canUnmort(i,me)):bt('m','🏦 +'+t.price/2,canMort(i));s+='</div>';});
+s+='<button class="sec" id="mx" style="width:100%;margin-top:8px">'+U().chatX+'</button>';$('mgr').innerHTML=s;
+$('mgr').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));$('mx').onclick=closeMgr;}
+function startAuction(){const i=cur().pos,n=G.ps.length,order=[];for(let k=1;k<=n;k++){const j=(G.cur+k)%n;if(G.ps[j].alive)order.push(j);}
+const mx={};order.forEach(j=>{mx[j]=Math.round(tiles[i].price*(0.5+Math.random()*0.4));});
+G.auction={i,bid:0,bidder:-1,order,who:order[0],mx};G.phase='auction';log('l_aucs',tileName(i));render();aucNext();}
+function aucNext(){const a=G.auction;if(a&&G.phase==='auction'&&G.ps[a.who].bot)setTimeout(aucBot,600);}
+function aucBot(){const a=G.auction;if(!a||G.phase!=='auction'||G.over)return;const p=G.ps[a.who];if(!p.bot)return;
+const max=Math.min(p.cash,a.mx[a.who]||0);if(a.bid+10<=max)auctionAct('bid',10);else auctionAct('pass');}
+function auctionAct(k,n){const a=G.auction;if(!a||G.phase!=='auction')return;const p=G.ps[a.who];
+if(k==='bid'){if(a.bid+n>p.cash)return;a.bid+=n;a.bidder=a.who;const x=a.order.indexOf(a.who);a.who=a.order[(x+1)%a.order.length];}
+else{const x=a.order.indexOf(a.who);a.order.splice(x,1);a.who=a.order[x%a.order.length];}
+if(a.order.length<=1)return aucEnd();render();aucNext();}
+function aucEnd(){const a=G.auction,i=a.i;
+if(a.bidder>=0){const w=G.ps[a.bidder];w.cash-=a.bid;G.owners[i]=a.bidder;log('l_aucw',w.name,tileName(i),a.bid);}else log('l_aucn',tileName(i));
+G.auction=null;G.phase='end';render();if(cur().bot)setTimeout(endTurn,600);}
 const CHATUI={es:{chatT:'Chat rápido',chatX:'Cerrar'},en:{chatT:'Quick chat',chatX:'Close'},fr:{chatT:'Chat rapide',chatX:'Fermer'},it:{chatT:'Chat rapida',chatX:'Chiudi'},pt:{chatT:'Chat rápido',chatX:'Fechar'}};
 Object.keys(CHATUI).forEach(l=>Object.assign(UI[l],CHATUI[l]));
 const CHAT={
