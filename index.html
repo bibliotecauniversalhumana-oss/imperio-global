@@ -57,7 +57,7 @@ input{width:100%;font-size:16px;border-radius:10px;border:0;padding:10px 12px;ma
 #quiz .lrow{display:flex;gap:6px}#quiz .lrow button{flex:1;min-width:64px;padding:8px}
 #quiz .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}#quiz .ltile{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:7px 8px;background:#12305a;border-radius:12px;text-align:left;width:100%;color:#fff;font-weight:600}#quiz .ltile .lt{display:flex;align-items:center;gap:6px}#quiz .ltile .li{font-size:18px}#quiz .ltile .ln{font-size:12.5px;line-height:1.1}#quiz .ltile small{opacity:.8;font-size:11px}#quiz .ltile .bar{height:5px;margin:3px 0}
 #quiz .lhead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:#0b1f3a;padding:6px 0;z-index:1}#quiz .lhead h3{margin:0}#quiz .lhead button{width:auto;padding:6px 14px}
-#quiz .opt.off{opacity:.25}#quiz .ptab{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;margin:6px 0}#quiz .ph{font-size:9px;text-align:center;color:#9ec5ff}#quiz .pgap{grid-column:1/-1;height:4px}#quiz .pel{border:1px solid #2c5a99;border-radius:3px;padding:2px 0;text-align:center;line-height:1;cursor:pointer}#quiz .pel b{font-size:10px;display:block;color:#fff}#quiz .pel small{font-size:7px;opacity:.75;color:#fff}#quiz .pel.on{outline:2px solid #ffb300;z-index:1}#quiz .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;margin-top:6px}#quiz .pgrid button{padding:10px 0;font-size:14px}#quiz .bgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;max-width:320px;margin:8px auto}#quiz .bc{aspect-ratio:1;background:#12305a;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1}#quiz .bc.r{background:#1e4a85}#quiz .bc small{font-size:11px}#quiz .bc.w{background:#000}#quiz .prog{min-height:34px;margin:6px 0}#quiz .prog span{display:inline-block;background:#1e4a85;border-radius:8px;padding:5px 9px;margin:2px;font-size:18px}#quiz .pal{display:flex;flex-wrap:wrap;gap:6px}#quiz .pal button{flex:1;min-width:48px;padding:10px;font-size:18px}#quiz .punn{border-collapse:collapse;margin:8px auto}#quiz .punn td,#quiz .punn th{border:1px solid #2c5a99;padding:8px 14px;text-align:center}#quiz .dish{background:#0b2a1a;border:2px solid #2e7d32;border-radius:16px;padding:10px;min-height:90px;color:#7CFC00;font-size:14px;word-break:break-all;letter-spacing:2px}
+#quiz .opt.off{opacity:.25}#quiz .stps{margin-top:8px}#quiz .stl{background:#12305a;border-left:3px solid #ffb300;border-radius:8px;padding:6px 8px;margin:4px 0;font-size:14px}#quiz .stl.res{border-left-color:#2e7d32;font-weight:800}#quiz .stk{display:block;font-size:11px;opacity:.75;font-weight:700}#quiz .ptab{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;margin:6px 0}#quiz .ph{font-size:9px;text-align:center;color:#9ec5ff}#quiz .pgap{grid-column:1/-1;height:4px}#quiz .pel{border:1px solid #2c5a99;border-radius:3px;padding:2px 0;text-align:center;line-height:1;cursor:pointer}#quiz .pel b{font-size:10px;display:block;color:#fff}#quiz .pel small{font-size:7px;opacity:.75;color:#fff}#quiz .pel.on{outline:2px solid #ffb300;z-index:1}#quiz .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;margin-top:6px}#quiz .pgrid button{padding:10px 0;font-size:14px}#quiz .bgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;max-width:320px;margin:8px auto}#quiz .bc{aspect-ratio:1;background:#12305a;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1}#quiz .bc.r{background:#1e4a85}#quiz .bc small{font-size:11px}#quiz .bc.w{background:#000}#quiz .prog{min-height:34px;margin:6px 0}#quiz .prog span{display:inline-block;background:#1e4a85;border-radius:8px;padding:5px 9px;margin:2px;font-size:18px}#quiz .pal{display:flex;flex-wrap:wrap;gap:6px}#quiz .pal button{flex:1;min-width:48px;padding:10px;font-size:18px}#quiz .punn{border-collapse:collapse;margin:8px auto}#quiz .punn td,#quiz .punn th{border:1px solid #2c5a99;padding:8px 14px;text-align:center}#quiz .dish{background:#0b2a1a;border:2px solid #2e7d32;border-radius:16px;padding:10px;min-height:90px;color:#7CFC00;font-size:14px;word-break:break-all;letter-spacing:2px}
 #quiz .lchips{display:flex;gap:6px;margin:6px 0}#quiz .lchips span{background:#12305a;border-radius:14px;padding:4px 10px;font-size:13px;font-weight:700}
 #quiz .lcard{background:#12305a;border-radius:12px;padding:10px;margin-top:8px}
 #quiz .bar{height:8px;background:#0b1f3a;border-radius:6px;overflow:hidden;margin:6px 0}#quiz .bar i{display:block;height:100%;background:#ffb300}
@@ -537,11 +537,60 @@ const SUBJ=['m','f','q','z','b','v','k','p','r','i'],ICON={m:'📐',f:'⚡',q:'�
 const opt=(q,i)=>Array.isArray(q.o)?q.o[i]:q.o[lang][i];
 const NSUBJ={es:{sz:`Astronomía`,sb:`Biología`},en:{sz:`Astronomy`,sb:`Biology`},fr:{sz:`Astronomie`,sb:`Biologie`},it:{sz:`Astronomia`,sb:`Biologia`},pt:{sz:`Astronomia`,sb:`Biologia`}};
 Object.keys(NSUBJ).forEach(l=>Object.assign(UI[l],NSUBJ[l]));
+const STUI={
+es:{stD:`Datos`,stF:`Fórmula`,stS:`Sustituye`,stC:`Calcula`,stV:`Comprueba`,stR:`Resultado`,stB:`Ver pasos`,stNx:`Siguiente paso`,stT:`Paso a paso`},
+en:{stD:`Given`,stF:`Formula`,stS:`Substitute`,stC:`Calculate`,stV:`Check`,stR:`Result`,stB:`Show steps`,stNx:`Next step`,stT:`Step by step`},
+fr:{stD:`Données`,stF:`Formule`,stS:`Remplace`,stC:`Calcule`,stV:`Vérifie`,stR:`Résultat`,stB:`Voir les étapes`,stNx:`Étape suivante`,stT:`Pas à pas`},
+it:{stD:`Dati`,stF:`Formula`,stS:`Sostituisci`,stC:`Calcola`,stV:`Verifica`,stR:`Risultato`,stB:`Mostra i passaggi`,stNx:`Passaggio successivo`,stT:`Passo dopo passo`},
+pt:{stD:`Dados`,stF:`Fórmula`,stS:`Substitua`,stC:`Calcule`,stV:`Confira`,stR:`Resultado`,stB:`Ver passos`,stNx:`Próximo passo`,stT:`Passo a passo`}};
+Object.keys(STUI).forEach(l=>Object.assign(UI[l],STUI[l]));
+const STEPS={
+0:[['d','15 % = 15 / 100 = 0.15'],['f','x % de N = N × (x / 100)'],['s','200 × 0.15'],['r','30']],
+1:[['d','P = 80 · d = 25 % = 0.25'],['f','P final = P − P × d'],['s','80 − 80 × 0.25'],['c','80 − 20'],['r','60']],
+2:[['d','x + 12 = 30'],['s','(x + 12) − 12 = 30 − 12'],['r','x = 18']],
+3:[['d','C = 1000 · i = 10 % = 0.1 · n = 2'],['f','M = C · (1 + i)ⁿ'],['s','M = 1000 · (1.1)²'],['c','(1.1)² = 1.21'],['c','1000 · 1.21 = 1210'],['r','1210']],
+4:[['d','r = 5 · π ≈ 3.14'],['f','A = π · r²'],['s','A = 3.14 · 5²'],['c','5² = 25 → 3.14 · 25 = 78.5'],['r','78.5']],
+5:[['d','6, 8, 10, 12 (n = 4)'],['f','x̄ = Σx / n'],['s','x̄ = (6 + 8 + 10 + 12) / 4'],['c','36 / 4'],['r','9']],
+6:[['d','2x − 5 = 3x + 1'],['f','2x − 3x = 1 + 5'],['c','−x = 6 → x = −6'],['v','2(−6) − 5 = −17 · 3(−6) + 1 = −17 ✔'],['r','x = −6']],
+7:[['d','P(1) = 1/2 · 3×'],['f','P = (1/2) · (1/2) · (1/2)'],['c','1 / (2 · 2 · 2)'],['r','1/8']],
+10:[['d','P = 100 W · t = 10 h'],['f','E = P · t'],['s','E = 100 W · 10 h = 1000 Wh'],['c','1000 Wh / 1000'],['r','1 kWh']],
+11:[['d','d = 150 km · t = 2 h'],['f','v = d / t'],['s','v = 150 / 2'],['r','75 km/h']],
+12:[['d','V = 12 V · R = 4 Ω'],['f','I = V / R'],['s','I = 12 / 4'],['r','3 A']],
+13:[['d','m = 2 kg · v = 3 m/s'],['f','Ec = ½ · m · v²'],['s','Ec = ½ · 2 · 3²'],['c','3² = 9 → ½ · 2 · 9'],['r','9 J']],
+14:[['d','v₀ = 0 · g = 10 m/s² · t = 3 s'],['f','v = v₀ + g · t'],['s','v = 0 + 10 · 3'],['r','30 m/s']],
+15:[['f','Ec = ½ · m · v²'],['s','v → 2v: ½ · m · (2v)² = ½ · m · 4v²'],['c','= 4 · (½ · m · v²)'],['r','× 4']],
+21:[['d','Na = 23 · Cl = 35.5'],['f','M(NaCl) = M(Na) + M(Cl)'],['s','23 + 35.5'],['r','58.5 g/mol']],
+22:[['d','H₂ + O₂ → H₂O · O: 2 → 1 ✘'],['s','2 H₂O → O: 2 = 2 ✔ · H: 4'],['c','2 H₂ → H: 4 = 4 ✔'],['r','2 H₂ + O₂ → 2 H₂O → 2, 1, 2']],
+23:[['d','m = 36 g · M = 18 g/mol'],['f','n = m / M'],['s','n = 36 / 18'],['r','2 mol']],
+27:[['d','d = 150 000 000 km · v = 300 000 km/s'],['f','t = d / v'],['s','t = 150 000 000 / 300 000'],['c','t = 500 s → 500 / 60 ≈ 8.3 min'],['r','≈ 8 min']],
+31:[['d','a₂ = 4 · a₁ · T² ∝ a³'],['f','T ∝ a^(3/2)'],['s','T₂ / T₁ = 4^(3/2)'],['c','4^(3/2) = (√4)³ = 2³ = 8'],['r','× 8']],
+34:[['d','2n = 46'],['f','pares = 2n / 2'],['s','46 / 2'],['r','23']],
+36:[['d','A-T-C-G'],['f','A ↔ T · C ↔ G'],['s','A→T · T→A · C→G · G→C'],['r','T-A-G-C']],
+38:[['d','Aa × Aa'],['f','A, a × A, a'],['s','AA · Aa · Aa · aa'],['c','AA + Aa + Aa = 3 / 4'],['r','3/4']],
+46:[['d','t = 2 h = 120 min · 20 min'],['f','divisiones = 120 / 20'],['c','120 / 20 = 6'],['f','N = 2ⁿ'],['s','N = 2⁶'],['r','64']],
+54:[['d','9 kcal/g · m = 10 g'],['f','E = m · kcal/g'],['s','E = 10 · 9'],['r','90 kcal']],
+57:[['d','⬆️ ⬆️ ↷ ⬆️'],['c','⬆️ × 2 + ⬆️ × 1'],['c','2 + 1'],['r','3']],
+59:[['d','x = 5'],['s','x = x + 3 → x = 5 + 3'],['r','8']],
+60:[['f','range(4) → i = 0, 1, 2, 3'],['c','0, 1, 2, 3 → 4 ×'],['r','4']],
+62:[['c','7 = 2 · 3 + 1 → 7 % 2 = 1'],['s','1 == 1 → True → print("A")'],['r','A']],
+63:[['d','n = 1000'],['f','pasos ≈ log₂(n)'],['s','2⁹ = 512 < 1000 ≤ 1024 = 2¹⁰'],['r','≈ 10']],
+67:[['d','v = 0.5 m/s · t = 20 s'],['f','d = v · t'],['s','d = 0.5 · 20'],['r','10 m']],
+68:[['d','t = 0.02 s (↔) · v = 340 m/s'],['f','d = v · t / 2'],['s','d = 340 · 0.02 / 2'],['c','6.8 / 2'],['r','3.4 m']],
+71:[['d','V = 6 V · I = 0.5 A'],['f','P = V · I'],['s','P = 6 · 0.5'],['r','3 W']],
+78:[['d','10 🚩: 8 ✔ · 2 ✘ · 90 ✔'],['f','precisión = aciertos / total'],['s','(8 + 90) / (10 + 90)'],['c','98 / 100'],['r','98 %']]};
+Object.keys(STEPS).forEach(i=>{LABQ[i].st=STEPS[i];});
+const STK={d:'stD',f:'stF',s:'stS',c:'stC',v:'stV',r:'stR'};
+let STP={key:'',n:0};
+function stepsHtml(q,key){if(!q.st)return'';if(STP.key!==key)STP={key,n:0};let s='<div class="stps">';
+if(STP.n===0)return s+'<button class="sec" id="stp" style="width:100%">📝 '+U().stB+'</button></div>';
+s+='<b>📝 '+U().stT+'</b>';q.st.slice(0,STP.n).forEach((p,i)=>{s+='<div class="stl'+(p[0]==='r'?' res':'')+'"><span class="stk">'+(i+1)+'. '+U()[STK[p[0]]]+'</span>'+p[1]+'</div>';});
+if(STP.n<q.st.length)s+='<button class="sec" id="stp" style="width:100%">'+U().stNx+' ('+STP.n+'/'+q.st.length+')</button>';return s+'</div>';}
+function stpBind(q,redraw){const b=$('stp');if(b)b.onclick=()=>{STP.n=Math.min(STP.n+1,q.st.length);redraw();};}
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function expl(q){return typeof q.e==='string'?q.e:q.e[lang];}
-function quizHTML(q,order,ak,hid){let s='<div style="font-size:13px;opacity:.8">'+ICON[q.s]+' '+U()['s'+q.s]+' · '+'★'.repeat(q.lv)+'</div><h3 style="margin:6px 0">'+q.q[lang]+'</h3>';
+function quizHTML(q,order,ak,hid,key){let s='<div style="font-size:13px;opacity:.8">'+ICON[q.s]+' '+U()['s'+q.s]+' · '+'★'.repeat(q.lv)+'</div><h3 style="margin:6px 0">'+q.q[lang]+'</h3>';
 order.forEach((oi,k)=>{let c='opt';if(hid&&hid.includes(k)&&ak<0)c+=' off';if(ak>=0){if(oi===q.a)c+=' ok';else if(k===ak)c+=' bad';}s+='<button class="'+c+'" data-k="'+k+'"'+((ak>=0||(hid&&hid.includes(k)))?' disabled':'')+'>'+opt(q,oi)+'</button>';});
-if(ak>=0){const ok=order[ak]===q.a;s+='<div class="fb '+(ok?'pos':'neg')+'">'+(ok?'✅ '+U().qOk:'❌ '+U().qNo)+'</div><div class="ex">💡 '+expl(q)+'</div>';}
+if(ak>=0){const ok=order[ak]===q.a;s+='<div class="fb '+(ok?'pos':'neg')+'">'+(ok?'✅ '+U().qOk:'❌ '+U().qNo)+'</div><div class="ex">💡 '+expl(q)+'</div>'+stepsHtml(q,key);}
 return s;}
 let QS={key:'',k:-1,sent:false};
 function startQuiz(){const p=cur(),qi=Math.floor(Math.random()*LABQ.length);G.quiz={qi,order:shuf([0,1,2,3]),who:G.cur};G.phase='quiz';log('l_quizs',p.name,LABQ[qi].s);render();if(p.bot)setTimeout(quizBot,900);}
@@ -552,9 +601,9 @@ const rw=ok?20*q.lv:0;p.cash+=rw;if(ok&&q.lv===3)p.cit+=1;log(ok?'l_quizok':'l_q
 function drawQuizBoard(){const el=$('quiz');if(LAB)return;
 if(G&&G.phase==='quiz'&&G.quiz&&!G.over&&myTurn()){const key=G.round+':'+G.cur+':'+G.quiz.qi;if(QS.key!==key)QS={key,k:-1,sent:false};
  if(QS.sent){el.style.display='none';return;}
- const q=LABQ[G.quiz.qi];let s='<h3>🧪 '+U().labT+'</h3>'+quizHTML(q,G.quiz.order,QS.k);
+ const q=LABQ[G.quiz.qi];let s='<h3>🧪 '+U().labT+'</h3>'+quizHTML(q,G.quiz.order,QS.k,null,QS.key);
  if(QS.k>=0){const ok=G.quiz.order[QS.k]===q.a;s+='<div>'+(ok?'+'+20*q.lv+' '+U().cash+(q.lv===3?' · +1 '+U().cit:''):'')+'</div><button id="qn" style="width:100%;margin-top:10px">'+U().next+'</button>';}
- el.innerHTML=s;el.style.display='block';
+ el.innerHTML=s;el.style.display='block';stpBind(q,drawQuizBoard);
  el.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>{if(QS.k>=0)return;QS.k=+b.dataset.k;drawQuizBoard();});
  if($('qn'))$('qn').onclick=()=>{const k=QS.k;QS.sent=true;el.style.display='none';act('qa:'+k);};}
 else{el.style.display='none';}}
@@ -570,7 +619,7 @@ const pr=i=>d.box[i]===undefined?1:(d.box[i]===0?0:(d.due[i]<=now?2:3));
 return shuf(ids).sort((a,b)=>pr(a)-pr(b)).slice(0,10);}
 function openLab(){LAB={screen:'menu',lv:0};drawLab();}
 function closeLab(){LAB=null;$('quiz').style.display='none';}
-function startLab(subj){const d=labLoad();const list=pickList(d,subj,LAB.lv);if(!list.length)return;LAB={screen:'play',lv:LAB.lv,subj,list,i:0,ok:0,xp:0,k:-1,order:shuf([0,1,2,3])};drawLab();}
+function startLab(subj){const d=labLoad();const list=pickList(d,subj,LAB.lv);if(!list.length)return;LAB={screen:'play',sid:Math.random(),lv:LAB.lv,subj,list,i:0,ok:0,xp:0,k:-1,order:shuf([0,1,2,3])};drawLab();}
 function labRecord(ok,q,id,hinted){const d=labLoad();d.box=d.box||{};d.due=d.due||{};const due=d.box[id]===undefined||d.box[id]===0||d.due[id]<=Date.now();const b=ok?((due&&!hinted)?Math.min((d.box[id]||0)+1,4):(d.box[id]||0)):0;d.box[id]=b;if(!ok||(due&&!hinted))d.due[id]=Date.now()+INTV[b]*DAY;
 const gain=ok?(hinted?5:10)*q.lv:0;if(ok){d.xp=(d.xp||0)+gain;d.cx=(d.cx===undefined?20:d.cx)+q.lv;LAB.xp+=gain;LAB.ok++;}
 const t=today();if(!d.day||d.day.t!==t)d.day={t,n:0,b:0};d.day.n++;if(d.day.n>=10&&!d.day.b){d.day.b=1;d.xp=(d.xp||0)+20;d.cx=(d.cx===undefined?20:d.cx)+10;LAB.xp+=20;}labSave(d);}
@@ -849,7 +898,7 @@ if(LAB.screen==='blocks'||LAB.screen==='gen'||LAB.screen==='cult'||LAB.screen===
 if(LAB.screen==='menu'){const tot=Math.round(SUBJ.reduce((a,x)=>a+mastery(d,x),0)/SUBJ.length);
  s='<div class="lhead"><h3>🧪 '+U().labT+'</h3><button class="sec" id="lx">✕</button></div><div class="lchips"><span>🔥 '+streakNow(d)+'</span><span>⭐ '+(d.xp||0)+'</span><span>📊 '+tot+'%</span><span>🎯 '+dayN(d)+'/10</span><span>🪙 '+(d.cx===undefined?20:d.cx)+'</span></div><div class="lrow">'+[0,1,2,3].map(l=>'<button data-lv="'+l+'"'+(LAB.lv===l?'':' class="sec"')+'>'+(l?'★'.repeat(l):U().lvA)+'</button>').join('')+'</div><button data-s="a" style="width:100%;margin:8px 0">🎲 '+U().sa+'</button><div style="margin:4px 0">'+U().mini+'</div><div class="lrow" style="flex-wrap:wrap"><button class="sec" data-g="blocks">🧩 '+U().gB+'</button><button class="sec" data-g="gen">🌸 '+U().gG+'</button><button class="sec" data-g="cult">🦠 '+U().gC+'</button><button class="sec" data-g="sky">🔭 '+U().gS+'</button><button class="sec" data-g="orb">🪐 '+U().gO+'</button><button class="sec" data-g="chem">⚗️ '+U().gQ+'</button></div><div style="height:8px"></div>';
  s+='<div class="lgrid">'+SUBJ.map(x=>{const mp=mastery(d,x);return '<button data-s="'+x+'" class="ltile"><span class="lt"><span class="li">'+ICON[x]+'</span><span class="ln">'+U()['s'+x]+'</span></span><span class="bar"><i style="width:'+mp+'%"></i></span><small>'+mp+'%'+(mp>=75?' 🏅':'')+'</small></button>';}).join('')+'</div>';}
-else if(LAB.screen==='play'){const id=LAB.list[LAB.i],q=LABQ[id];s='<div>'+fmt(U().qN,LAB.i+1,LAB.list.length)+' · ⭐ '+LAB.xp+' · 🎯 '+dayN(d)+'/10</div>'+quizHTML(q,LAB.order,LAB.k,LAB.hid);
+else if(LAB.screen==='play'){const id=LAB.list[LAB.i],q=LABQ[id];s='<div>'+fmt(U().qN,LAB.i+1,LAB.list.length)+' · ⭐ '+LAB.xp+' · 🎯 '+dayN(d)+'/10</div>'+quizHTML(q,LAB.order,LAB.k,LAB.hid,'L'+LAB.sid+':'+LAB.i);
  if(LAB.k<0&&!LAB.hid)s+='<button class="sec" id="lh" style="width:100%;margin-top:6px">💡 '+U().hintB+'</button>';
  if(LAB.k>=0)s+='<button id="ln" style="width:100%;margin-top:10px">'+U().next+'</button>';s+='<button class="sec" id="lm" style="width:100%;margin-top:8px">'+U().menu+'</button>';}
 else{s='<h3>🏁 '+U().sumT+'</h3><div style="font-size:22px">✅ '+LAB.ok+' / '+LAB.list.length+'</div><div>⭐ +'+LAB.xp+' · 🔥 '+U().streakT+': <b>'+streakNow(d)+'</b></div>'+'<div class="lgrid" style="margin-top:8px">'+SUBJ.map(x=>'<div class="ltile"><span class="lt"><span class="li">'+ICON[x]+'</span><span class="ln">'+U()['s'+x]+'</span></span><span class="bar"><i style="width:'+mastery(d,x)+'%"></i></span><small>'+mastery(d,x)+'%'+(mastery(d,x)>=75?' 🏅':'')+'</small></div>').join('')+'</div>'+'<button id="la" style="width:100%;margin-top:10px">'+U().again+'</button><button class="sec" id="lm" style="width:100%;margin-top:8px">'+U().menu+'</button>';}
@@ -858,6 +907,7 @@ el.querySelectorAll('button[data-lv]').forEach(b=>b.onclick=()=>{LAB.lv=+b.datas
 el.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startLab(b.dataset.s));
 el.querySelectorAll('button[data-g]').forEach(b=>b.onclick=()=>openGame(b.dataset.g));
 el.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>{if(LAB.k>=0)return;const k=+b.dataset.k,id=LAB.list[LAB.i],q=LABQ[id];LAB.k=k;labRecord(LAB.order[k]===q.a,q,id,!!LAB.hid);drawLab();});
+if(LAB.screen==='play')stpBind(LABQ[LAB.list[LAB.i]],drawLab);
 if($('lh'))$('lh').onclick=()=>{const q=LABQ[LAB.list[LAB.i]];const wr=[0,1,2,3].filter(k=>LAB.order[k]!==q.a);LAB.hid=shuf(wr).slice(0,2);drawLab();};
 if($('ln'))$('ln').onclick=()=>{LAB.i++;LAB.k=-1;LAB.hid=null;LAB.order=shuf([0,1,2,3]);if(LAB.i>=LAB.list.length)labFinish();else drawLab();};
 if($('lx'))$('lx').onclick=closeLab;
