@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0d47a1">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Imperio Global</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b1f3a;color:#fff;display:flex;justify-content:center}
+#app{width:100%;max-width:600px;padding:6px}
+h1{font-size:20px;margin:6px 0;text-align:center}
+.setup{background:#12305a;border-radius:14px;padding:16px;margin-top:20px}
+.setup label{display:block;margin:12px 0 4px;font-size:14px}
+select,button{font-size:16px;border-radius:10px;border:0;padding:10px 12px}
+select{width:100%}
+button{background:#ffb300;color:#222;font-weight:700;cursor:pointer}
+button.sec{background:#455a7c;color:#fff}
+button:disabled{opacity:.4}
+.note{font-size:11px;opacity:.75;margin-top:10px;text-align:center}
+#board{display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:1px;width:100%;aspect-ratio:1/1;background:#0a1a30}
+.tile{background:#f5f1e6;color:#222;font-size:clamp(5px,1.7vw,9px);line-height:1.1;text-align:center;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden;position:relative;padding:0}
+.tile .bar{width:100%;height:22%;min-height:3px}
+.tile .nm{padding:0 1px;font-weight:600;word-break:break-word}
+.tile .pr{font-size:.9em;opacity:.8}
+.tile .ic{font-size:1.4em}
+.tile .tk{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;min-height:8px}
+.tk i{display:block;width:clamp(6px,2vw,11px);height:clamp(6px,2vw,11px);border-radius:50%;border:1px solid #fff}
+#center{grid-row:2/11;grid-column:2/11;background:#12305a;padding:6px;display:flex;flex-direction:column;gap:4px;overflow:hidden;font-size:clamp(9px,2.6vw,13px)}
+.pl{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px;align-items:center;padding:2px 4px;border-radius:6px}
+.pl.cur{background:#1e4a85}
+.pl.dead{opacity:.35;text-decoration:line-through}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.btns{display:flex;gap:4px;flex-wrap:wrap}
+.btns button{flex:1;padding:8px 4px;font-size:clamp(11px,3vw,14px)}
+#log{flex:1;overflow:auto;font-size:clamp(8px,2.3vw,11px);opacity:.9;border-top:1px solid #2c5a99;padding-top:3px}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#modal .box{background:#fff;color:#222;border-radius:14px;padding:18px;max-width:420px;width:100%}
+#modal h3{margin:0 0 8px}
+#modal .eff{font-weight:800;font-size:20px;margin:8px 0}
+.pos{color:#2e7d32}.neg{color:#c62828}
+#lang{position:fixed;top:4px;right:4px;width:auto;font-size:12px;padding:4px;z-index:5}
+</style>
+</head>
+<body>
+<select id="lang"></select>
+<div id="app"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>
+const LANGS={es:'Español',en:'English',fr:'Français',it:'Italiano',pt:'Português'};
+const UI={
+es:{sub:'Compra ciudades y museos. Aprende finanzas jugando.',humans:'Jugadores humanos',bots:'Bots',start:'Comenzar',roll:'Tirar dados',buy:'Comprar',skip:'No comprar',end:'Terminar turno',finish:'Terminar partida',cash:'Fichas',cit:'Ciudadanía',owner:'Dueño',bank:'Banco',rent:'Alquiler',price:'Precio',turn:'Turno de',ok:'Entendido',results:'Resultados',newgame:'Nueva partida',net:'Patrimonio',visitors:'Visitantes al año',edu:'Tarjeta educativa',waived:'Tu preparación evitó la pérdida.',free:'Libre',none:'Nadie',
+ note:'Fichas virtuales sin valor real, no retirables. Juego educativo: no garantiza resultados financieros.',
+ tStart:'Salida',tRest:'Descanso',tFree:'Ahorro',tGo:'A descansar',tTax:'Impuestos',tCard:'Educación',tMuseum:'Museo',
+ c:['África','Latinoamérica','Oceanía','Asia','Europa','Norteamérica'],
+ buyq:'¿Comprar {0} por {1}?',winner:'Ganador',
+ l_buy:'{0} compra {1} por {2}',l_rent:'{0} paga {2} de alquiler a {1}',l_start:'{0} pasa por la salida: +{1}',l_tax:'{0} paga {1} de impuestos',l_bank:'{0} quiebra',l_win:'{0} gana la partida',l_rest:'{0} descansa este turno',l_gorest:'{0} va a descansar',l_free:'{0} cobra {1} de ahorro',l_card:'{0} roba una tarjeta educativa',l_nobuy:'{0} no tiene fichas para comprar {1}'},
+en:{sub:'Buy cities and museums. Learn finance by playing.',humans:'Human players',bots:'Bots',start:'Start',roll:'Roll dice',buy:'Buy',skip:'Pass',end:'End turn',finish:'Finish game',cash:'Chips',cit:'Citizenship',owner:'Owner',bank:'Bank',rent:'Rent',price:'Price',turn:'Turn of',ok:'Got it',results:'Results',newgame:'New game',net:'Net worth',visitors:'Visitors per year',edu:'Education card',waived:'Your preparation avoided the loss.',free:'Free',none:'Nobody',
+ note:'Virtual chips with no real value, not withdrawable. Educational game: it does not guarantee financial results.',
+ tStart:'Start',tRest:'Rest',tFree:'Savings',tGo:'Go rest',tTax:'Taxes',tCard:'Education',tMuseum:'Museum',
+ c:['Africa','Latin America','Oceania','Asia','Europe','North America'],
+ buyq:'Buy {0} for {1}?',winner:'Winner',
+ l_buy:'{0} buys {1} for {2}',l_rent:'{0} pays {2} rent to {1}',l_start:'{0} passes Start: +{1}',l_tax:'{0} pays {1} in taxes',l_bank:'{0} goes bankrupt',l_win:'{0} wins the game',l_rest:'{0} rests this turn',l_gorest:'{0} goes to rest',l_free:'{0} collects {1} in savings',l_card:'{0} draws an education card',l_nobuy:'{0} cannot afford {1}'},
+fr:{sub:'Achète des villes et des musées. Apprends la finance en jouant.',humans:'Joueurs humains',bots:'Bots',start:'Commencer',roll:'Lancer les dés',buy:'Acheter',skip:'Passer',end:'Fin du tour',finish:'Terminer la partie',cash:'Jetons',cit:'Citoyenneté',owner:'Propriétaire',bank:'Banque',rent:'Loyer',price:'Prix',turn:'Tour de',ok:'Compris',results:'Résultats',newgame:'Nouvelle partie',net:'Patrimoine',visitors:'Visiteurs par an',edu:'Carte éducative',waived:'Ta préparation a évité la perte.',free:'Libre',none:'Personne',
+ note:'Jetons virtuels sans valeur réelle, non retirables. Jeu éducatif : aucune garantie de résultats financiers.',
+ tStart:'Départ',tRest:'Repos',tFree:'Épargne',tGo:'Va te reposer',tTax:'Impôts',tCard:'Éducation',tMuseum:'Musée',
+ c:['Afrique','Amérique latine','Océanie','Asie','Europe','Amérique du Nord'],
+ buyq:'Acheter {0} pour {1} ?',winner:'Gagnant',
+ l_buy:'{0} achète {1} pour {2}',l_rent:'{0} paie {2} de loyer à {1}',l_start:'{0} passe par le départ : +{1}',l_tax:'{0} paie {1} d\'impôts',l_bank:'{0} fait faillite',l_win:'{0} gagne la partie',l_rest:'{0} se repose ce tour',l_gorest:'{0} va se reposer',l_free:'{0} touche {1} d\'épargne',l_card:'{0} pioche une carte éducative',l_nobuy:'{0} n\'a pas assez pour {1}'},
+it:{sub:'Compra città e musei. Impara la finanza giocando.',humans:'Giocatori umani',bots:'Bot',start:'Inizia',roll:'Lancia i dadi',buy:'Compra',skip:'Passa',end:'Fine turno',finish:'Termina partita',cash:'Fiches',cit:'Cittadinanza',owner:'Proprietario',bank:'Banca',rent:'Affitto',price:'Prezzo',turn:'Turno di',ok:'Capito',results:'Risultati',newgame:'Nuova partita',net:'Patrimonio',visitors:'Visitatori all\'anno',edu:'Carta educativa',waived:'La tua preparazione ha evitato la perdita.',free:'Libero',none:'Nessuno',
+ note:'Fiches virtuali senza valore reale, non prelevabili. Gioco educativo: non garantisce risultati finanziari.',
+ tStart:'Via',tRest:'Riposo',tFree:'Risparmio',tGo:'Vai a riposare',tTax:'Tasse',tCard:'Educazione',tMuseum:'Museo',
+ c:['Africa','America Latina','Oceania','Asia','Europa','Nord America'],
+ buyq:'Comprare {0} per {1}?',winner:'Vincitore',
+ l_buy:'{0} compra {1} per {2}',l_rent:'{0} paga {2} di affitto a {1}',l_start:'{0} passa dal via: +{1}',l_tax:'{0} paga {1} di tasse',l_bank:'{0} fallisce',l_win:'{0} vince la partita',l_rest:'{0} riposa questo turno',l_gorest:'{0} va a riposare',l_free:'{0} incassa {1} di risparmio',l_card:'{0} pesca una carta educativa',l_nobuy:'{0} non può permettersi {1}'},
+pt:{sub:'Compre cidades e museus. Aprenda finanças jogando.',humans:'Jogadores humanos',bots:'Bots',start:'Começar',roll:'Lançar dados',buy:'Comprar',skip:'Passar',end:'Terminar turno',finish:'Terminar partida',cash:'Fichas',cit:'Cidadania',owner:'Dono',bank:'Banco',rent:'Aluguel',price:'Preço',turn:'Vez de',ok:'Entendi',results:'Resultados',newgame:'Nova partida',net:'Patrimônio',visitors:'Visitantes por ano',edu:'Carta educativa',waived:'Sua preparação evitou a perda.',free:'Livre',none:'Ninguém',
+ note:'Fichas virtuais sem valor real, não retiráveis. Jogo educativo: não garante resultados financeiros.',
+ tStart:'Início',tRest:'Descanso',tFree:'Poupança',tGo:'Vá descansar',tTax:'Impostos',tCard:'Educação',tMuseum:'Museu',
+ c:['África','América Latina','Oceania','Ásia','Europa','América do Norte'],
+ buyq:'Comprar {0} por {1}?',winner:'Vencedor',
+ l_buy:'{0} compra {1} por {2}',l_rent:'{0} paga {2} de aluguel a {1}',l_start:'{0} passa pelo início: +{1}',l_tax:'{0} paga {1} de impostos',l_bank:'{0} vai à falência',l_win:'{0} vence a partida',l_rest:'{0} descansa neste turno',l_gorest:'{0} vai descansar',l_free:'{0} recebe {1} de poupança',l_card:'{0} compra uma carta educativa',l_nobuy:'{0} não tem fichas para {1}'}
+};
+const CARDS=[
+{m:40,tx:{es:'Presupuesto|Anotaste tus ingresos y gastos y descubriste dónde se iba tu dinero. Lo que se mide se puede mejorar.',en:'Budget|You tracked your income and spending and found where your money was going. What you measure, you can improve.',fr:'Budget|Tu as noté tes revenus et tes dépenses et trouvé où partait ton argent. Ce qui se mesure peut s\'améliorer.',it:'Budget|Hai annotato entrate e spese e scoperto dove finivano i soldi. Ciò che si misura si può migliorare.',pt:'Orçamento|Você anotou receitas e gastos e descobriu para onde ia o dinheiro. O que se mede pode melhorar.'}},
+{m:-90,fund:1,tx:{es:'Fondo de emergencia|Se rompe tu equipo de trabajo. Con 3 a 6 meses de gastos ahorrados (aquí: 400 fichas en caja), una emergencia no te arruina.',en:'Emergency fund|Your work equipment breaks. With 3 to 6 months of expenses saved (here: 400 chips in hand), an emergency will not ruin you.',fr:'Fonds d\'urgence|Ton matériel de travail tombe en panne. Avec 3 à 6 mois de dépenses épargnés (ici : 400 jetons en caisse), une urgence ne te ruine pas.',it:'Fondo di emergenza|Si rompe la tua attrezzatura da lavoro. Con 3-6 mesi di spese risparmiati (qui: 400 fiches in cassa), un\'emergenza non ti rovina.',pt:'Fundo de emergência|Seu equipamento de trabalho quebra. Com 3 a 6 meses de despesas guardados (aqui: 400 fichas em caixa), uma emergência não te arruína.'}},
+{m:30,tx:{es:'Págate primero|Separaste una parte de tu ingreso antes de gastar. Ahorrar primero crea el hábito.',en:'Pay yourself first|You set aside part of your income before spending. Saving first builds the habit.',fr:'Épargne d\'abord|Tu as mis de côté une part de ton revenu avant de dépenser. Épargner d\'abord crée l\'habitude.',it:'Prima risparmia|Hai messo da parte una parte del reddito prima di spendere. Risparmiare prima crea l\'abitudine.',pt:'Pague-se primeiro|Você separou parte da renda antes de gastar. Poupar primeiro cria o hábito.'}},
+{m:50,tx:{es:'Interés compuesto|Tus ahorros ganan intereses y luego intereses sobre intereses. El tiempo es tu mejor aliado.',en:'Compound interest|Your savings earn interest, then interest on that interest. Time is your best ally.',fr:'Intérêts composés|Ton épargne rapporte des intérêts, puis des intérêts sur ces intérêts. Le temps est ton meilleur allié.',it:'Interesse composto|I tuoi risparmi fruttano interessi, poi interessi sugli interessi. Il tempo è il tuo migliore alleato.',pt:'Juros compostos|Sua poupança rende juros e depois juros sobre juros. O tempo é seu melhor aliado.'}},
+{m:-40,tx:{es:'Inflación|Los precios suben y tu dinero parado compra menos. Invertir ayuda a proteger su valor.',en:'Inflation|Prices rise and idle money buys less. Investing helps protect its value.',fr:'Inflation|Les prix montent et l\'argent qui dort achète moins. Investir aide à préserver sa valeur.',it:'Inflazione|I prezzi salgono e il denaro fermo compra meno. Investire aiuta a proteggerne il valore.',pt:'Inflação|Os preços sobem e o dinheiro parado compra menos. Investir ajuda a proteger seu valor.'}},
+{m:-80,div:1,tx:{es:'Diversificación|Una crisis golpea una región. Si tienes propiedades en 3 o más continentes, el golpe se diluye.',en:'Diversification|A crisis hits one region. If you own properties on 3 or more continents, the blow is spread out.',fr:'Diversification|Une crise frappe une région. Si tu possèdes des biens sur 3 continents ou plus, le choc est dilué.',it:'Diversificazione|Una crisi colpisce una regione. Se possiedi proprietà in 3 o più continenti, il colpo si attenua.',pt:'Diversificação|Uma crise atinge uma região. Se você tem propriedades em 3 ou mais continentes, o impacto se dilui.'}},
+{m:-70,tx:{es:'Deuda cara|Compraste a crédito sin comparar y pagas intereses altos. Antes de endeudarte, calcula el costo total.',en:'Costly debt|You bought on credit without comparing and pay high interest. Before borrowing, calculate the total cost.',fr:'Dette coûteuse|Tu as acheté à crédit sans comparer et paies de gros intérêts. Avant d\'emprunter, calcule le coût total.',it:'Debito costoso|Hai comprato a credito senza confrontare e paghi interessi alti. Prima di indebitarti, calcola il costo totale.',pt:'Dívida cara|Você comprou a crédito sem comparar e paga juros altos. Antes de se endividar, calcule o custo total.'}},
+{m:-30,c:2,tx:{es:'Generosidad|Donaste a una causa de tu comunidad. Ayudar a otros fortalece la sociedad en la que haces negocios.',en:'Generosity|You donated to a cause in your community. Helping others strengthens the society where you do business.',fr:'Générosité|Tu as fait un don à une cause de ta communauté. Aider les autres renforce la société où tu fais des affaires.',it:'Generosità|Hai donato a una causa della tua comunità. Aiutare gli altri rafforza la società in cui fai affari.',pt:'Generosidade|Você doou para uma causa da sua comunidade. Ajudar os outros fortalece a sociedade onde você faz negócios.'}},
+{m:60,tx:{es:'Idea de negocio|Detectaste un barrio sin lavandería y abriste una. Los buenos negocios resuelven un problema real.',en:'Business idea|You spotted a neighborhood without a laundromat and opened one. Good businesses solve a real problem.',fr:'Idée d\'affaires|Tu as repéré un quartier sans laverie et tu en as ouvert une. Les bonnes entreprises résolvent un vrai problème.',it:'Idea di business|Hai notato un quartiere senza lavanderia e ne hai aperta una. I buoni affari risolvono un problema reale.',pt:'Ideia de negócio|Você viu um bairro sem lavanderia e abriu uma. Bons negócios resolvem um problema real.'}},
+{m:25,tx:{es:'Punto de equilibrio|Calculaste cuántas ventas cubren tus costos antes de abrir. Ese número te dice cuándo empiezas a ganar.',en:'Break-even point|You calculated how many sales cover your costs before opening. That number tells you when profit begins.',fr:'Seuil de rentabilité|Tu as calculé combien de ventes couvrent tes coûts avant d\'ouvrir. Ce chiffre dit quand le profit commence.',it:'Punto di pareggio|Hai calcolato quante vendite coprono i costi prima di aprire. Quel numero dice quando inizi a guadagnare.',pt:'Ponto de equilíbrio|Você calculou quantas vendas cobrem os custos antes de abrir. Esse número mostra quando o lucro começa.'}},
+{m:-40,c:1,tx:{es:'Impuestos al día|Pagaste tus impuestos a tiempo. Cumplir con la ley evita multas y ayuda a financiar servicios públicos.',en:'Taxes on time|You paid your taxes on time. Following the law avoids fines and helps fund public services.',fr:'Impôts à jour|Tu as payé tes impôts à temps. Respecter la loi évite les amendes et finance les services publics.',it:'Tasse in regola|Hai pagato le tasse in tempo. Rispettare la legge evita multe e aiuta a finanziare i servizi pubblici.',pt:'Impostos em dia|Você pagou seus impostos em dia. Cumprir a lei evita multas e ajuda a financiar serviços públicos.'}},
+{m:-30,c:1,tx:{es:'Salario justo|Pagaste un salario justo a tu equipo. Un equipo bien tratado rinde más y se queda más tiempo.',en:'Fair wages|You paid your team a fair wage. A well-treated team performs better and stays longer.',fr:'Salaire juste|Tu as versé un salaire juste à ton équipe. Une équipe bien traitée rend plus et reste plus longtemps.',it:'Salario giusto|Hai pagato un salario giusto al tuo team. Un team trattato bene rende di più e resta più a lungo.',pt:'Salário justo|Você pagou um salário justo à sua equipe. Uma equipe bem tratada rende mais e fica mais tempo.'}},
+{m:-20,c:1,tx:{es:'Visita cultural|Visitaste un museo con tu familia. Invertir en conocimiento y cultura te da ideas y mejores decisiones.',en:'Cultural visit|You visited a museum with your family. Investing in knowledge and culture gives you ideas and better decisions.',fr:'Visite culturelle|Tu as visité un musée en famille. Investir dans le savoir et la culture donne des idées et de meilleures décisions.',it:'Visita culturale|Hai visitato un museo con la famiglia. Investire in conoscenza e cultura dà idee e decisioni migliori.',pt:'Visita cultural|Você visitou um museu com a família. Investir em conhecimento e cultura gera ideias e melhores decisões.'}},
+{m:35,tx:{es:'Meta de ahorro|Pusiste un objetivo y una fecha para tu ahorro. Una meta concreta se cumple más que un deseo.',en:'Savings goal|You set a target and a date for your savings. A concrete goal is met more often than a wish.',fr:'Objectif d\'épargne|Tu as fixé un objectif et une date pour ton épargne. Un objectif concret se réalise plus qu\'un souhait.',it:'Obiettivo di risparmio|Hai fissato un obiettivo e una data per il risparmio. Un obiettivo concreto si raggiunge più di un desiderio.',pt:'Meta de poupança|Você definiu um objetivo e uma data para a poupança. Uma meta concreta se cumpre mais que um desejo.'}},
+{m:25,tx:{es:'Comparar precios|Pediste tres cotizaciones antes de comprar. Comparar es la forma más fácil de ganar dinero.',en:'Compare prices|You asked for three quotes before buying. Comparing is the easiest way to make money.',fr:'Comparer les prix|Tu as demandé trois devis avant d\'acheter. Comparer est le moyen le plus simple de gagner de l\'argent.',it:'Confronta i prezzi|Hai chiesto tre preventivi prima di comprare. Confrontare è il modo più facile di guadagnare.',pt:'Comparar preços|Você pediu três orçamentos antes de comprar. Comparar é a forma mais fácil de ganhar dinheiro.'}},
+{m:-45,tx:{es:'Compra impulsiva|Compraste algo que no necesitabas por una oferta. Distingue entre necesidad y deseo antes de pagar.',en:'Impulse buy|You bought something you did not need because of a sale. Tell needs from wants before you pay.',fr:'Achat impulsif|Tu as acheté un truc inutile à cause d\'une promo. Distingue besoin et envie avant de payer.',it:'Acquisto impulsivo|Hai comprato qualcosa di inutile per un\'offerta. Distingui bisogno e desiderio prima di pagare.',pt:'Compra por impulso|Você comprou algo desnecessário por causa de uma promoção. Diferencie necessidade de desejo antes de pagar.'}},
+{m:-25,ins:1,tx:{es:'Seguro|Pagaste una prima pequeña. Tu seguro cubrirá la próxima pérdida de una tarjeta.',en:'Insurance|You paid a small premium. Your insurance will cover the next loss from a card.',fr:'Assurance|Tu as payé une petite prime. Ton assurance couvrira la prochaine perte d\'une carte.',it:'Assicurazione|Hai pagato un piccolo premio. La tua assicurazione coprirà la prossima perdita da una carta.',pt:'Seguro|Você pagou um prêmio pequeno. Seu seguro cobrirá a próxima perda de uma carta.'}},
+{m:45,tx:{es:'Reinvertir|Reinvertiste las ganancias en tu negocio en lugar de gastarlas. El crecimiento nace de reinvertir.',en:'Reinvest|You reinvested profits in your business instead of spending them. Growth comes from reinvesting.',fr:'Réinvestir|Tu as réinvesti les bénéfices dans ton entreprise au lieu de les dépenser. La croissance vient du réinvestissement.',it:'Reinvestire|Hai reinvestito gli utili nella tua attività invece di spenderli. La crescita nasce dal reinvestire.',pt:'Reinvestir|Você reinvestiu os lucros no negócio em vez de gastá-los. O crescimento nasce do reinvestimento.'}},
+{m:30,tx:{es:'Negociar|Negociaste un mejor plazo con tu proveedor. Negociar con respeto crea relaciones de largo plazo.',en:'Negotiate|You negotiated better terms with your supplier. Respectful negotiation builds long-term relationships.',fr:'Négocier|Tu as négocié de meilleures conditions avec ton fournisseur. Négocier avec respect crée des relations durables.',it:'Negoziare|Hai negoziato condizioni migliori con il fornitore. Negoziare con rispetto crea relazioni a lungo termine.',pt:'Negociar|Você negociou melhores condições com o fornecedor. Negociar com respeito cria relações de longo prazo.'}},
+{m:40,c:1,tx:{es:'Educación continua|Dedicaste tiempo a aprender una nueva habilidad. Invertir en ti mismo da el mejor rendimiento.',en:'Keep learning|You spent time learning a new skill. Investing in yourself gives the best return.',fr:'Formation continue|Tu as consacré du temps à apprendre une nouvelle compétence. Investir en toi rapporte le plus.',it:'Formazione continua|Hai dedicato tempo a imparare una nuova competenza. Investire su te stesso rende di più.',pt:'Educação contínua|Você dedicou tempo a aprender uma nova habilidade. Investir em si mesmo dá o melhor retorno.'}}
+];
+const CCOL=['#8d6e63','#e53935','#fb8c00','#43a047','#1e88e5','#8e24aa'];
+const PCOL=['#ffeb3b','#f44336','#4caf50','#03a9f4'];
+const CITIES=[[1,'Marrakech',0],[3,'Nairobi',0],[6,'Bogotá',1],[8,'La Habana',1],[9,'Ciudad de México',1],[11,'Ciudad del Cabo',0],[12,'El Cairo',0],[13,'Auckland',2],[14,'Melbourne',2],[16,'Sídney',2],[18,'Buenos Aires',1],[19,'Mumbai',3],[21,'Seúl',3],[23,'Singapur',3],[24,'Lisboa',4],[26,'Madrid',4],[27,'Roma',4],[28,'París',4],[29,'Londres',4],[31,'Dubái',3],[32,'Tokio',3],[34,'Toronto',5],[37,'Los Ángeles',5],[39,'Nueva York',5]];
+const MUSEUMS=[[5,'British Museum',6440120],[15,'Louvre',9046000],[25,'The Met',5984091],[35,'Palace Museum',19000000]];
+const CARDT=[2,7,17,22,33,36];
+const tiles=[];
+for(let i=0;i<40;i++)tiles.push({t:'free',n:''});
+tiles[0]={t:'start'};tiles[10]={t:'rest'};tiles[20]={t:'free'};tiles[30]={t:'gorest'};
+tiles[4]={t:'tax',amt:100};tiles[38]={t:'tax',amt:150};
+CARDT.forEach(i=>tiles[i]={t:'card'});
+CITIES.forEach((c,k)=>{const price=Math.round((60+k*14)/10)*10;tiles[c[0]]={t:'city',n:c[1],c:c[2],price,rent:Math.max(8,Math.round(price/6))}});
+MUSEUMS.forEach(m=>{tiles[m[0]]={t:'museum',n:m[1],price:200,vis:m[2]}});
+const START_CASH=1500,SALARY=100,MAXR=30;
+let lang=localStorage.getItem('ig_lang')||(navigator.language||'es').slice(0,2);
+if(!UI[lang])lang='es';
+let G=null;
+const $=id=>document.getElementById(id);
+const U=()=>UI[lang];
+function fmt(s,...a){return s.replace(/\{(\d)\}/g,(m,i)=>a[i]);}
+function pos(i){if(i<=10)return[10,10-i];if(i<=20)return[10-(i-10),0];if(i<=30)return[0,i-20];return[i-30,10];}
+function modal(html,label,cb){const m=$('modal');$('mbox').innerHTML=html+'<div class="btns" style="margin-top:12px"><button id="mok">'+label+'</button></div>';m.style.display='flex';$('mok').onclick=()=>{m.style.display='none';cb&&cb();};}
+function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;localStorage.setItem('ig_lang',lang);document.documentElement.lang=lang;G?render():showSetup();};}
+function showSetup(){G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><br><br><button id="go" style="width:100%">'+U().start+'</button><div class="note">'+U().note+'</div></div>';
+$('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;newGame(h,b);};}
+function newGame(h,b){const ps=[];for(let i=0;i<h+b;i++)ps.push({name:i<h?'J'+(i+1):'Bot'+(i-h+1),cash:START_CASH,pos:0,cit:0,bot:i>=h,alive:true,skip:false,ins:false,col:PCOL[i]});
+G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};buildBoard();startTurn();}
+function buildBoard(){let h='<h1>🌍 Imperio Global</h1><div id="board">';
+tiles.forEach((t,i)=>{const[r,c]=pos(i);let ic='',nm='',pr='',bar='';
+if(t.t==='city'){bar='<div class="bar" style="background:'+CCOL[t.c]+'"></div>';nm=t.n;pr=t.price;}
+else if(t.t==='museum'){ic='🏛️';nm=t.n;pr=t.price;}
+else if(t.t==='start'){ic='🏁';nm='tStart';}else if(t.t==='rest'){ic='🛌';nm='tRest';}
+else if(t.t==='free'){ic='💰';nm='tFree';}else if(t.t==='gorest'){ic='👉';nm='tGo';}
+else if(t.t==='tax'){ic='🧾';nm='tTax';pr=t.amt;}else if(t.t==='card'){ic='🎓';nm='tCard';}
+h+='<div class="tile" id="t'+i+'" style="grid-row:'+(r+1)+';grid-column:'+(c+1)+'" data-i="'+i+'">'+bar+(ic?'<div class="ic">'+ic+'</div>':'')+'<div class="nm" data-k="'+(t.n?'':nm)+'">'+(t.n||'')+'</div><div class="pr">'+pr+'</div><div class="tk" id="k'+i+'"></div></div>';});
+h+='<div id="center"></div></div>';$('app').innerHTML=h;
+document.querySelectorAll('.tile').forEach(e=>e.onclick=()=>tileInfo(+e.dataset.i));}
+function tileName(i){const t=tiles[i];if(t.n)return t.n;const m={start:'tStart',rest:'tRest',free:'tFree',gorest:'tGo',tax:'tTax',card:'tCard'};return U()[m[t.t]];}
+function rentOf(i){const t=tiles[i],o=G.owners[i];if(o===undefined)return 0;
+if(t.t==='museum'){const n=MUSEUMS.filter(m=>G.owners[m[0]]===o).length;return 25*Math.pow(2,n-1);}
+const all=CITIES.filter(c=>c[2]===t.c).every(c=>G.owners[c[0]]===o);return t.rent*(all?2:1);}
+function net(p){const idx=G.ps.indexOf(p);let s=p.cash;for(const k in G.owners)if(G.owners[k]===idx)s+=tiles[k].price;return s;}
+function tileInfo(i){const t=tiles[i];let h='<h3>'+tileName(i)+'</h3>';
+if(t.t==='city'){h+='<div>'+U().c[t.c]+'</div><div>'+U().price+': '+t.price+'</div><div>'+U().rent+': '+t.rent+'</div>';}
+if(t.t==='museum'){h+='<div>'+U().price+': '+t.price+'</div><div>'+U().rent+': 25 / 50 / 100 / 200</div><div>'+U().visitors+': '+t.vis.toLocaleString(lang)+'</div>';}
+if(t.t==='tax')h+='<div>'+t.amt+'</div>';
+if(G&&(t.t==='city'||t.t==='museum')){const o=G.owners[i];h+='<div>'+U().owner+': '+(o===undefined?U().bank:G.ps[o].name)+'</div>';}
+modal(h,U().ok);}
+function log(s){G.log.unshift(s);if(G.log.length>30)G.log.pop();}
+function cur(){return G.ps[G.cur];}
+function startTurn(){const p=cur();if(!p.alive){return nextTurn();}
+if(p.skip){p.skip=false;log(fmt(U().l_rest,p.name));return nextTurn();}
+G.phase='roll';render();if(p.bot)setTimeout(roll,700);}
+function nextTurn(){if(G.over)return;let n=0;do{G.cur=(G.cur+1)%G.ps.length;if(G.cur===0)G.round++;n++;}while(!G.ps[G.cur].alive&&n<10);if(G.round>MAXR){G.over=true;return results();}startTurn();}
+function roll(){if(G.phase!=='roll'||G.over)return;const p=cur();const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+log('🎲 '+p.name+': '+a+'+'+b);const old=p.pos;p.pos=(p.pos+a+b)%40;
+if(old+a+b>=40){p.cash+=SALARY;log(fmt(U().l_start,p.name,SALARY));}
+land();}
+function pay(p,amt,to){const paid=Math.min(Math.max(p.cash,0),amt);p.cash-=amt;if(to)to.cash+=paid;
+if(p.cash<0){p.alive=false;p.cash=0;const idx=G.ps.indexOf(p);for(const k in G.owners)if(G.owners[k]===idx)delete G.owners[k];log(fmt(U().l_bank,p.name));checkWin();}}
+function checkWin(){const al=G.ps.filter(x=>x.alive);if(al.length===1){G.over=true;log(fmt(U().l_win,al[0].name));render();setTimeout(results,300);}}
+function land(){const p=cur(),i=p.pos,t=tiles[i],idx=G.cur;
+if(t.t==='city'||t.t==='museum'){const o=G.owners[i];
+ if(o===undefined){if(p.cash>=t.price){G.phase='buy';render();if(p.bot)setTimeout(()=>{(p.cash>=t.price+150)?buy():skipBuy();},700);return;}
+  log(fmt(U().l_nobuy,p.name,tileName(i)));}
+ else if(o!==idx){const r=rentOf(i);log(fmt(U().l_rent,p.name,G.ps[o].name,r));pay(p,r,G.ps[o]);}}
+else if(t.t==='tax'){log(fmt(U().l_tax,p.name,t.amt));pay(p,t.amt,null);}
+else if(t.t==='free'){p.cash+=25;log(fmt(U().l_free,p.name,25));}
+else if(t.t==='gorest'){p.pos=10;p.skip=true;log(fmt(U().l_gorest,p.name));}
+else if(t.t==='card'){drawCard();return;}
+if(G.over)return;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);}
+function buy(){const p=cur(),i=p.pos,t=tiles[i];if(G.phase!=='buy')return;p.cash-=t.price;G.owners[i]=G.cur;log(fmt(U().l_buy,p.name,tileName(i),t.price));G.phase='end';render();if(p.bot)setTimeout(endTurn,500);}
+function skipBuy(){if(G.phase!=='buy')return;G.phase='end';render();if(cur().bot)setTimeout(endTurn,500);}
+function endTurn(){if(G.phase!=='end'||G.over)return;nextTurn();}
+function drawCard(){const p=cur(),c=CARDS[Math.floor(Math.random()*CARDS.length)];const[title,text]=c.tx[lang].split('|');
+log(fmt(U().l_card,p.name));let m=c.m||0,note='';
+if(c.fund&&p.cash>=400){m=0;note=U().waived;}
+if(c.div){const idx=G.ps.indexOf(p);const cs=new Set();for(const k in G.owners)if(G.owners[k]===idx&&tiles[k].t==='city')cs.add(tiles[k].c);if(cs.size>=3){m=0;note=U().waived;}}
+if(m<0&&p.ins&&!c.ins){m=0;p.ins=false;note=U().waived;}
+if(c.ins)p.ins=true;
+const cit=c.c||0;
+const fin=()=>{if(m>=0)p.cash+=m;else pay(p,-m,null);p.cit+=cit;if(G.over)return;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);};
+const eff=(m?'<span class="'+(m>0?'pos':'neg')+'">'+(m>0?'+':'')+m+' '+U().cash+'</span>':'')+(cit?' <span class="pos">+'+cit+' '+U().cit+'</span>':'');
+const h='<small>'+U().edu+'</small><h3>🎓 '+title+'</h3><div>'+text+'</div><div class="eff">'+eff+'</div>'+(note?'<div class="pos">'+note+'</div>':'');
+if(p.bot){fin();return;}
+modal(h,U().ok,fin);}
+function results(){const rows=G.ps.map((p,i)=>({p,n:p.alive?net(p):0})).sort((a,b)=>b.n-a.n);
+let h='<h3>🏆 '+U().results+'</h3><div><b>'+U().winner+': '+rows[0].p.name+'</b></div><br>';
+rows.forEach(r=>{h+='<div>'+r.p.name+' — '+U().net+': '+r.n+' · '+U().cit+': '+r.p.cit+'</div>';});
+G.over=true;modal(h,U().newgame,showSetup);}
+function render(){if(!G)return;const p=cur();
+tiles.forEach((t,i)=>{const e=$('t'+i);if(!e)return;const nm=e.querySelector('.nm');if(!t.n)nm.textContent=tileName(i);
+ const o=G.owners[i];e.style.boxShadow=o!==undefined?'inset 0 -5px 0 '+G.ps[o].col+', inset 0 0 0 2px '+G.ps[o].col:'none';
+ $('k'+i).innerHTML=G.ps.map(q=>q.alive&&q.pos===i?'<i style="background:'+q.col+'"></i>':'').join('');});
+let h='';G.ps.forEach((q,i)=>{h+='<div class="pl'+(i===G.cur?' cur':'')+(q.alive?'':' dead')+'"><span class="dot" style="background:'+q.col+'"></span><span>'+q.name+(q.bot?' 🤖':'')+'</span><span>💵'+q.cash+'</span><span>⭐'+q.cit+'</span></div>';});
+h+='<div style="margin:2px 0"><b>'+U().turn+' '+p.name+'</b> · '+G.round+'/'+MAXR+'</div><div class="btns">';
+if(!G.over&&!p.bot){
+ if(G.phase==='roll')h+='<button id="b1">🎲 '+U().roll+'</button>';
+ if(G.phase==='buy'){const t=tiles[p.pos];h+='<button id="b2">'+fmt(U().buyq,tileName(p.pos),t.price)+'</button><button class="sec" id="b3">'+U().skip+'</button>';}
+ if(G.phase==='end')h+='<button id="b4">'+U().end+'</button>';
+ h+='<button class="sec" id="b5" style="flex:0 0 100%">'+U().finish+'</button>';}
+h+='</div><div id="log">'+G.log.slice(0,6).map(x=>'<div>'+x+'</div>').join('')+'</div>';
+$('center').innerHTML=h;
+const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',roll);f('b2',buy);f('b3',skipBuy);f('b4',endTurn);f('b5',results);}
+setupLang();showSetup();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
