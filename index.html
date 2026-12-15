@@ -40,6 +40,7 @@ button:disabled{opacity:.4}
 #modal h3{margin:0 0 8px}
 #modal .eff{font-weight:800;font-size:20px;margin:8px 0}
 .pos{color:#2e7d32}.neg{color:#c62828}
+input{width:100%;font-size:16px;border-radius:10px;border:0;padding:10px 12px;margin-bottom:6px}
 #lang{position:fixed;top:4px;right:4px;width:auto;font-size:12px;padding:4px;z-index:5}
 </style>
 </head>
@@ -47,40 +48,51 @@ button:disabled{opacity:.4}
 <select id="lang"></select>
 <div id="app"></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const LANGS={es:'Español',en:'English',fr:'Français',it:'Italiano',pt:'Português'};
 const UI={
-es:{sub:'Compra ciudades y museos. Aprende finanzas jugando.',humans:'Jugadores humanos',bots:'Bots',start:'Comenzar',roll:'Tirar dados',buy:'Comprar',skip:'No comprar',end:'Terminar turno',finish:'Terminar partida',cash:'Fichas',cit:'Ciudadanía',owner:'Dueño',bank:'Banco',rent:'Alquiler',price:'Precio',turn:'Turno de',ok:'Entendido',results:'Resultados',newgame:'Nueva partida',net:'Patrimonio',visitors:'Visitantes al año',edu:'Tarjeta educativa',waived:'Tu preparación evitó la pérdida.',free:'Libre',none:'Nadie',
+es:{online:'Jugar en línea',create:'Crear sala',code:'Código de sala',join:'Unirse',lobbyH:'Sala',share:'Comparte este código:',pcount:'Jugadores conectados',waitHost:'Esperando que el anfitrión comience…',leave:'Salir',errConn:'No se pudo conectar. Revisa el código y tu conexión.',errLib:'El multijugador necesita conexión a internet.',youare:'Tú eres',l_dc:'{0} se desconectó; ahora juega un bot',full:'Sala llena o partida ya iniciada',sub:'Compra ciudades y museos. Aprende finanzas jugando.',humans:'Jugadores humanos',bots:'Bots',start:'Comenzar',roll:'Tirar dados',buy:'Comprar',skip:'No comprar',end:'Terminar turno',finish:'Terminar partida',cash:'Fichas',cit:'Ciudadanía',owner:'Dueño',bank:'Banco',rent:'Alquiler',price:'Precio',turn:'Turno de',ok:'Entendido',results:'Resultados',newgame:'Nueva partida',net:'Patrimonio',visitors:'Visitantes al año',edu:'Tarjeta educativa',waived:'Tu preparación evitó la pérdida.',free:'Libre',none:'Nadie',
  note:'Fichas virtuales sin valor real, no retirables. Juego educativo: no garantiza resultados financieros.',
  tStart:'Salida',tRest:'Descanso',tFree:'Ahorro',tGo:'A descansar',tTax:'Impuestos',tCard:'Educación',tMuseum:'Museo',
  c:['África','Latinoamérica','Oceanía','Asia','Europa','Norteamérica'],
  buyq:'¿Comprar {0} por {1}?',winner:'Ganador',
  l_buy:'{0} compra {1} por {2}',l_rent:'{0} paga {2} de alquiler a {1}',l_start:'{0} pasa por la salida: +{1}',l_tax:'{0} paga {1} de impuestos',l_bank:'{0} quiebra',l_win:'{0} gana la partida',l_rest:'{0} descansa este turno',l_gorest:'{0} va a descansar',l_free:'{0} cobra {1} de ahorro',l_card:'{0} roba una tarjeta educativa',l_nobuy:'{0} no tiene fichas para comprar {1}'},
-en:{sub:'Buy cities and museums. Learn finance by playing.',humans:'Human players',bots:'Bots',start:'Start',roll:'Roll dice',buy:'Buy',skip:'Pass',end:'End turn',finish:'Finish game',cash:'Chips',cit:'Citizenship',owner:'Owner',bank:'Bank',rent:'Rent',price:'Price',turn:'Turn of',ok:'Got it',results:'Results',newgame:'New game',net:'Net worth',visitors:'Visitors per year',edu:'Education card',waived:'Your preparation avoided the loss.',free:'Free',none:'Nobody',
+en:{online:'Play online',create:'Create room',code:'Room code',join:'Join',lobbyH:'Room',share:'Share this code:',pcount:'Connected players',waitHost:'Waiting for the host to start…',leave:'Leave',errConn:'Could not connect. Check the code and your connection.',errLib:'Multiplayer needs an internet connection.',youare:'You are',l_dc:'{0} disconnected; a bot plays now',full:'Room full or game already started',sub:'Buy cities and museums. Learn finance by playing.',humans:'Human players',bots:'Bots',start:'Start',roll:'Roll dice',buy:'Buy',skip:'Pass',end:'End turn',finish:'Finish game',cash:'Chips',cit:'Citizenship',owner:'Owner',bank:'Bank',rent:'Rent',price:'Price',turn:'Turn of',ok:'Got it',results:'Results',newgame:'New game',net:'Net worth',visitors:'Visitors per year',edu:'Education card',waived:'Your preparation avoided the loss.',free:'Free',none:'Nobody',
  note:'Virtual chips with no real value, not withdrawable. Educational game: it does not guarantee financial results.',
  tStart:'Start',tRest:'Rest',tFree:'Savings',tGo:'Go rest',tTax:'Taxes',tCard:'Education',tMuseum:'Museum',
  c:['Africa','Latin America','Oceania','Asia','Europe','North America'],
  buyq:'Buy {0} for {1}?',winner:'Winner',
  l_buy:'{0} buys {1} for {2}',l_rent:'{0} pays {2} rent to {1}',l_start:'{0} passes Start: +{1}',l_tax:'{0} pays {1} in taxes',l_bank:'{0} goes bankrupt',l_win:'{0} wins the game',l_rest:'{0} rests this turn',l_gorest:'{0} goes to rest',l_free:'{0} collects {1} in savings',l_card:'{0} draws an education card',l_nobuy:'{0} cannot afford {1}'},
-fr:{sub:'Achète des villes et des musées. Apprends la finance en jouant.',humans:'Joueurs humains',bots:'Bots',start:'Commencer',roll:'Lancer les dés',buy:'Acheter',skip:'Passer',end:'Fin du tour',finish:'Terminer la partie',cash:'Jetons',cit:'Citoyenneté',owner:'Propriétaire',bank:'Banque',rent:'Loyer',price:'Prix',turn:'Tour de',ok:'Compris',results:'Résultats',newgame:'Nouvelle partie',net:'Patrimoine',visitors:'Visiteurs par an',edu:'Carte éducative',waived:'Ta préparation a évité la perte.',free:'Libre',none:'Personne',
+fr:{online:'Jouer en ligne',create:'Créer une salle',code:'Code de la salle',join:'Rejoindre',lobbyH:'Salle',share:'Partage ce code :',pcount:'Joueurs connectés',waitHost:'En attente du démarrage par l\'hôte…',leave:'Quitter',errConn:'Connexion impossible. Vérifie le code et ta connexion.',errLib:'Le multijoueur nécessite une connexion internet.',youare:'Tu es',l_dc:'{0} s\'est déconnecté ; un bot joue à sa place',full:'Salle pleine ou partie déjà commencée',sub:'Achète des villes et des musées. Apprends la finance en jouant.',humans:'Joueurs humains',bots:'Bots',start:'Commencer',roll:'Lancer les dés',buy:'Acheter',skip:'Passer',end:'Fin du tour',finish:'Terminer la partie',cash:'Jetons',cit:'Citoyenneté',owner:'Propriétaire',bank:'Banque',rent:'Loyer',price:'Prix',turn:'Tour de',ok:'Compris',results:'Résultats',newgame:'Nouvelle partie',net:'Patrimoine',visitors:'Visiteurs par an',edu:'Carte éducative',waived:'Ta préparation a évité la perte.',free:'Libre',none:'Personne',
  note:'Jetons virtuels sans valeur réelle, non retirables. Jeu éducatif : aucune garantie de résultats financiers.',
  tStart:'Départ',tRest:'Repos',tFree:'Épargne',tGo:'Va te reposer',tTax:'Impôts',tCard:'Éducation',tMuseum:'Musée',
  c:['Afrique','Amérique latine','Océanie','Asie','Europe','Amérique du Nord'],
  buyq:'Acheter {0} pour {1} ?',winner:'Gagnant',
  l_buy:'{0} achète {1} pour {2}',l_rent:'{0} paie {2} de loyer à {1}',l_start:'{0} passe par le départ : +{1}',l_tax:'{0} paie {1} d\'impôts',l_bank:'{0} fait faillite',l_win:'{0} gagne la partie',l_rest:'{0} se repose ce tour',l_gorest:'{0} va se reposer',l_free:'{0} touche {1} d\'épargne',l_card:'{0} pioche une carte éducative',l_nobuy:'{0} n\'a pas assez pour {1}'},
-it:{sub:'Compra città e musei. Impara la finanza giocando.',humans:'Giocatori umani',bots:'Bot',start:'Inizia',roll:'Lancia i dadi',buy:'Compra',skip:'Passa',end:'Fine turno',finish:'Termina partita',cash:'Fiches',cit:'Cittadinanza',owner:'Proprietario',bank:'Banca',rent:'Affitto',price:'Prezzo',turn:'Turno di',ok:'Capito',results:'Risultati',newgame:'Nuova partita',net:'Patrimonio',visitors:'Visitatori all\'anno',edu:'Carta educativa',waived:'La tua preparazione ha evitato la perdita.',free:'Libero',none:'Nessuno',
+it:{online:'Gioca online',create:'Crea stanza',code:'Codice stanza',join:'Entra',lobbyH:'Stanza',share:'Condividi questo codice:',pcount:'Giocatori connessi',waitHost:'In attesa che l\'host inizi…',leave:'Esci',errConn:'Connessione non riuscita. Controlla il codice e la connessione.',errLib:'Il multigiocatore richiede una connessione internet.',youare:'Tu sei',l_dc:'{0} si è disconnesso; ora gioca un bot',full:'Stanza piena o partita già iniziata',sub:'Compra città e musei. Impara la finanza giocando.',humans:'Giocatori umani',bots:'Bot',start:'Inizia',roll:'Lancia i dadi',buy:'Compra',skip:'Passa',end:'Fine turno',finish:'Termina partita',cash:'Fiches',cit:'Cittadinanza',owner:'Proprietario',bank:'Banca',rent:'Affitto',price:'Prezzo',turn:'Turno di',ok:'Capito',results:'Risultati',newgame:'Nuova partita',net:'Patrimonio',visitors:'Visitatori all\'anno',edu:'Carta educativa',waived:'La tua preparazione ha evitato la perdita.',free:'Libero',none:'Nessuno',
  note:'Fiches virtuali senza valore reale, non prelevabili. Gioco educativo: non garantisce risultati finanziari.',
  tStart:'Via',tRest:'Riposo',tFree:'Risparmio',tGo:'Vai a riposare',tTax:'Tasse',tCard:'Educazione',tMuseum:'Museo',
  c:['Africa','America Latina','Oceania','Asia','Europa','Nord America'],
  buyq:'Comprare {0} per {1}?',winner:'Vincitore',
  l_buy:'{0} compra {1} per {2}',l_rent:'{0} paga {2} di affitto a {1}',l_start:'{0} passa dal via: +{1}',l_tax:'{0} paga {1} di tasse',l_bank:'{0} fallisce',l_win:'{0} vince la partita',l_rest:'{0} riposa questo turno',l_gorest:'{0} va a riposare',l_free:'{0} incassa {1} di risparmio',l_card:'{0} pesca una carta educativa',l_nobuy:'{0} non può permettersi {1}'},
-pt:{sub:'Compre cidades e museus. Aprenda finanças jogando.',humans:'Jogadores humanos',bots:'Bots',start:'Começar',roll:'Lançar dados',buy:'Comprar',skip:'Passar',end:'Terminar turno',finish:'Terminar partida',cash:'Fichas',cit:'Cidadania',owner:'Dono',bank:'Banco',rent:'Aluguel',price:'Preço',turn:'Vez de',ok:'Entendi',results:'Resultados',newgame:'Nova partida',net:'Patrimônio',visitors:'Visitantes por ano',edu:'Carta educativa',waived:'Sua preparação evitou a perda.',free:'Livre',none:'Ninguém',
+pt:{online:'Jogar online',create:'Criar sala',code:'Código da sala',join:'Entrar',lobbyH:'Sala',share:'Compartilhe este código:',pcount:'Jogadores conectados',waitHost:'Aguardando o anfitrião começar…',leave:'Sair',errConn:'Não foi possível conectar. Verifique o código e sua conexão.',errLib:'O multijogador precisa de conexão com a internet.',youare:'Você é',l_dc:'{0} desconectou; agora um bot joga',full:'Sala cheia ou partida já iniciada',sub:'Compre cidades e museus. Aprenda finanças jogando.',humans:'Jogadores humanos',bots:'Bots',start:'Começar',roll:'Lançar dados',buy:'Comprar',skip:'Passar',end:'Terminar turno',finish:'Terminar partida',cash:'Fichas',cit:'Cidadania',owner:'Dono',bank:'Banco',rent:'Aluguel',price:'Preço',turn:'Vez de',ok:'Entendi',results:'Resultados',newgame:'Nova partida',net:'Patrimônio',visitors:'Visitantes por ano',edu:'Carta educativa',waived:'Sua preparação evitou a perda.',free:'Livre',none:'Ninguém',
  note:'Fichas virtuais sem valor real, não retiráveis. Jogo educativo: não garante resultados financeiros.',
  tStart:'Início',tRest:'Descanso',tFree:'Poupança',tGo:'Vá descansar',tTax:'Impostos',tCard:'Educação',tMuseum:'Museu',
  c:['África','América Latina','Oceania','Ásia','Europa','América do Norte'],
  buyq:'Comprar {0} por {1}?',winner:'Vencedor',
  l_buy:'{0} compra {1} por {2}',l_rent:'{0} paga {2} de aluguel a {1}',l_start:'{0} passa pelo início: +{1}',l_tax:'{0} paga {1} de impostos',l_bank:'{0} vai à falência',l_win:'{0} vence a partida',l_rest:'{0} descansa neste turno',l_gorest:'{0} vai descansar',l_free:'{0} recebe {1} de poupança',l_card:'{0} compra uma carta educativa',l_nobuy:'{0} não tem fichas para {1}'}
 };
+
+const UI2={
+es:{local:'Partida local',create:'Crear sala en línea',join:'Unirse a sala',code:'Código de sala',myname:'Tu nombre',wait:'Esperando al anfitrión…',plist:'Jugadores',startg:'Iniciar partida',conn:'Conectando…',hostleft:'El anfitrión se desconectó.',nopeer:'No se pudo cargar la conexión en línea. Revisa tu internet.',err:'No se pudo conectar',full:'La sala está llena o ya empezó.',share:'Comparte este código con tus amigos:',back:'Volver',l_left:'{0} se desconectó; un bot toma su lugar',online:'En línea'},
+en:{local:'Local game',create:'Create online room',join:'Join room',code:'Room code',myname:'Your name',wait:'Waiting for the host…',plist:'Players',startg:'Start game',conn:'Connecting…',hostleft:'The host disconnected.',nopeer:'Could not load the online connection. Check your internet.',err:'Could not connect',full:'The room is full or already started.',share:'Share this code with your friends:',back:'Back',l_left:'{0} disconnected; a bot takes over',online:'Online'},
+fr:{local:'Partie locale',create:'Créer une salle en ligne',join:'Rejoindre une salle',code:'Code de la salle',myname:'Ton nom',wait:'En attente de l\'hôte…',plist:'Joueurs',startg:'Lancer la partie',conn:'Connexion…',hostleft:'L\'hôte s\'est déconnecté.',nopeer:'Impossible de charger la connexion en ligne. Vérifie ton internet.',err:'Connexion impossible',full:'La salle est pleine ou déjà commencée.',share:'Partage ce code avec tes amis :',back:'Retour',l_left:'{0} s\'est déconnecté ; un bot prend sa place',online:'En ligne'},
+it:{local:'Partita locale',create:'Crea stanza online',join:'Unisciti a una stanza',code:'Codice stanza',myname:'Il tuo nome',wait:'In attesa dell\'host…',plist:'Giocatori',startg:'Avvia partita',conn:'Connessione…',hostleft:'L\'host si è disconnesso.',nopeer:'Impossibile caricare la connessione online. Controlla internet.',err:'Impossibile connettersi',full:'La stanza è piena o già iniziata.',share:'Condividi questo codice con gli amici:',back:'Indietro',l_left:'{0} si è disconnesso; un bot prende il suo posto',online:'Online'},
+pt:{local:'Partida local',create:'Criar sala online',join:'Entrar em sala',code:'Código da sala',myname:'Seu nome',wait:'Aguardando o anfitrião…',plist:'Jogadores',startg:'Iniciar partida',conn:'Conectando…',hostleft:'O anfitrião se desconectou.',nopeer:'Não foi possível carregar a conexão online. Verifique sua internet.',err:'Não foi possível conectar',full:'A sala está cheia ou já começou.',share:'Compartilhe este código com seus amigos:',back:'Voltar',l_left:'{0} desconectou; um bot assume o lugar',online:'Online'}
+};
+Object.keys(UI2).forEach(l=>Object.assign(UI[l],UI2[l]));
+const LOGT={dice:'🎲 {0}: {1}+{2}'};
 const CARDS=[
 {m:40,tx:{es:'Presupuesto|Anotaste tus ingresos y gastos y descubriste dónde se iba tu dinero. Lo que se mide se puede mejorar.',en:'Budget|You tracked your income and spending and found where your money was going. What you measure, you can improve.',fr:'Budget|Tu as noté tes revenus et tes dépenses et trouvé où partait ton argent. Ce qui se mesure peut s\'améliorer.',it:'Budget|Hai annotato entrate e spese e scoperto dove finivano i soldi. Ciò che si misura si può migliorare.',pt:'Orçamento|Você anotou receitas e gastos e descobriu para onde ia o dinheiro. O que se mede pode melhorar.'}},
 {m:-90,fund:1,tx:{es:'Fondo de emergencia|Se rompe tu equipo de trabajo. Con 3 a 6 meses de gastos ahorrados (aquí: 400 fichas en caja), una emergencia no te arruina.',en:'Emergency fund|Your work equipment breaks. With 3 to 6 months of expenses saved (here: 400 chips in hand), an emergency will not ruin you.',fr:'Fonds d\'urgence|Ton matériel de travail tombe en panne. Avec 3 à 6 mois de dépenses épargnés (ici : 400 jetons en caisse), une urgence ne te ruine pas.',it:'Fondo di emergenza|Si rompe la tua attrezzatura da lavoro. Con 3-6 mesi di spese risparmiati (qui: 400 fiches in cassa), un\'emergenza non ti rovina.',pt:'Fundo de emergência|Seu equipamento de trabalho quebra. Com 3 a 6 meses de despesas guardados (aqui: 400 fichas em caixa), uma emergência não te arruína.'}},
@@ -123,20 +135,63 @@ const $=id=>document.getElementById(id);
 const U=()=>UI[lang];
 function fmt(s,...a){return s.replace(/\{(\d)\}/g,(m,i)=>a[i]);}
 function pos(i){if(i<=10)return[10,10-i];if(i<=20)return[10-(i-10),0];if(i<=30)return[0,i-20];return[i-30,10];}
-function modal(html,label,cb){const m=$('modal');$('mbox').innerHTML=html+'<div class="btns" style="margin-top:12px"><button id="mok">'+label+'</button></div>';m.style.display='flex';$('mok').onclick=()=>{m.style.display='none';cb&&cb();};}
-function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;localStorage.setItem('ig_lang',lang);document.documentElement.lang=lang;G?render():showSetup();};}
-function showSetup(){G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><br><br><button id="go" style="width:100%">'+U().start+'</button><div class="note">'+U().note+'</div></div>';
-$('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;newGame(h,b);};}
+let ONLINE=false,HOST=false,peer=null,conns=[],gconn=null,MYIDX=-1,resShown=false;
+const PFX='imperioglobal-';
+function modal(html,label,cb){const m=$('modal');$('mbox').innerHTML=html+'<div class="btns" style="margin-top:12px"><button id="mok">'+(label||U().ok)+'</button></div>';m.style.display='flex';$('mok').onclick=()=>{m.style.display='none';cb&&cb();};}
+function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;localStorage.setItem('ig_lang',lang);document.documentElement.lang=lang;if(G)render();else if(!peer)showSetup();};}
+function resetNet(){try{peer&&peer.destroy();}catch(e){}peer=null;conns=[];gconn=null;ONLINE=false;HOST=false;MYIDX=-1;resShown=false;G=null;}
+function leave(){resetNet();showSetup();}
+function showSetup(){G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><br><br><button id="go" style="width:100%">'+U().start+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
+$('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;newGame(h,b);};
+$('mk').onclick=createRoom;$('jn').onclick=()=>{const c=($('cd').value||'').trim().toUpperCase();if(c.length>=4)joinRoom(c);};}
 function newGame(h,b){const ps=[];for(let i=0;i<h+b;i++)ps.push({name:i<h?'J'+(i+1):'Bot'+(i-h+1),cash:START_CASH,pos:0,cit:0,bot:i>=h,alive:true,skip:false,ins:false,col:PCOL[i]});
-G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};buildBoard();startTurn();}
+G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;buildBoard();startTurn();}
+function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function createRoom(){if(typeof Peer==='undefined'){modal(U().errLib);return;}
+ const code=genCode();resetNet();peer=new Peer(PFX+code);
+ peer.on('open',()=>{HOST=true;ONLINE=true;MYIDX=0;lobby(code);});
+ peer.on('error',e=>{if(e&&e.type==='unavailable-id'){createRoom();}else{modal(U().errConn,null,leave);}});
+ peer.on('connection',c=>{c.on('open',()=>{if(G||conns.length>=3){c.send({t:'full'});setTimeout(()=>c.close(),300);return;}
+  conns.push(c);c.on('data',d=>onHostData(c,d));c.on('close',()=>onHostClose(c));lobbyUpdate(code);});});}
+function lobby(code){$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><h3>'+U().lobbyH+'</h3><div>'+U().share+'</div><div style="font-size:34px;letter-spacing:6px;font-weight:800;margin:10px 0">'+code+'</div><div id="lp"></div><br><button id="st" style="width:100%">'+U().start+'</button><br><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';
+ $('lv').onclick=leave;$('st').onclick=startOnline;lobbyUpdate(code);}
+function lobbyUpdate(code){if(!$('lp'))return;const n=1+conns.length;$('lp').innerHTML=U().pcount+': '+n+'/4';$('st').disabled=n<2;
+ conns.forEach((c,i)=>{try{c.send({t:'lobby',you:i+1,n:n});}catch(e){}});}
+function startOnline(){if(conns.length<1)return;const ps=[];const n=1+conns.length;
+ for(let i=0;i<n;i++)ps.push({name:'J'+(i+1),pid:i===0?'host':conns[i-1].peer,cash:START_CASH,pos:0,cit:0,bot:false,alive:true,skip:false,ins:false,col:PCOL[i]});
+ G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;buildBoard();startTurn();}
+function onHostData(c,d){if(!G||!d||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==G.cur)return;doAct(d.a);}
+function onHostClose(c){conns=conns.filter(x=>x!==c);if(!G){lobbyUpdate();return;}
+ const i=G.ps.findIndex(p=>p.pid===c.peer);if(i<0)return;const p=G.ps[i];if(p.bot)return;p.bot=true;log('l_dc',p.name);
+ if(G.cur===i&&p.alive&&!G.over){const ph=G.phase;setTimeout(()=>{if(G.cur!==i)return;if(ph==='roll')roll();else if(ph==='buy')skipBuy();else if(ph==='end')endTurn();},400);}
+ render();}
+function joinRoom(code){if(typeof Peer==='undefined'){modal(U().errLib);return;}
+ resetNet();peer=new Peer();let opened=false;
+ const fail=()=>{if(opened)return;modal(U().errConn,null,leave);};
+ setTimeout(fail,12000);
+ peer.on('error',()=>fail());
+ peer.on('open',()=>{gconn=peer.connect(PFX+code,{serialization:'json'});
+  gconn.on('open',()=>{opened=true;ONLINE=true;HOST=false;waitScreen(0);});
+  gconn.on('data',onGuestData);gconn.on('close',()=>{if(ONLINE){modal(U().errConn,null,leave);}});gconn.on('error',()=>fail());});}
+function waitScreen(you){$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().waitHost+'</div><br><div>'+(you?U().youare+': <b>J'+(you+1)+'</b>':'')+'</div><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';$('lv').onclick=leave;}
+function onGuestData(m){if(!m)return;
+ if(m.t==='lobby'){MYIDX=m.you;waitScreen(m.you);}
+ else if(m.t==='full'){modal(U().full,null,leave);}
+ else if(m.t==='state'){const first=!G;G=m.G;MYIDX=m.you;if(first)buildBoard();render();if(G.over&&!resShown){resShown=true;results();}}
+ else if(m.t==='card'){showCard(m);}}
+function broadcast(){if(!(ONLINE&&HOST)||!G)return;conns.forEach((c,i)=>{try{c.send({t:'state',G:G,you:i+1});}catch(e){}});}
+function broadcastRaw(m){if(!(ONLINE&&HOST))return;conns.forEach(c=>{try{c.send(m);}catch(e){}});}
+function doAct(a){if(a==='roll')roll();else if(a==='buy')buy();else if(a==='skip')skipBuy();else if(a==='end')endTurn();}
+function act(a){if(ONLINE&&!HOST){try{gconn.send({t:'act',a:a});}catch(e){}return;}doAct(a);}
+function myTurn(){if(!G||G.over)return false;if(ONLINE)return G.cur===MYIDX&&!cur().bot;return !cur().bot;}
 function buildBoard(){let h='<h1>🌍 Imperio Global</h1><div id="board">';
 tiles.forEach((t,i)=>{const[r,c]=pos(i);let ic='',nm='',pr='',bar='';
 if(t.t==='city'){bar='<div class="bar" style="background:'+CCOL[t.c]+'"></div>';nm=t.n;pr=t.price;}
 else if(t.t==='museum'){ic='🏛️';nm=t.n;pr=t.price;}
-else if(t.t==='start'){ic='🏁';nm='tStart';}else if(t.t==='rest'){ic='🛌';nm='tRest';}
-else if(t.t==='free'){ic='💰';nm='tFree';}else if(t.t==='gorest'){ic='👉';nm='tGo';}
-else if(t.t==='tax'){ic='🧾';nm='tTax';pr=t.amt;}else if(t.t==='card'){ic='🎓';nm='tCard';}
-h+='<div class="tile" id="t'+i+'" style="grid-row:'+(r+1)+';grid-column:'+(c+1)+'" data-i="'+i+'">'+bar+(ic?'<div class="ic">'+ic+'</div>':'')+'<div class="nm" data-k="'+(t.n?'':nm)+'">'+(t.n||'')+'</div><div class="pr">'+pr+'</div><div class="tk" id="k'+i+'"></div></div>';});
+else if(t.t==='start'){ic='🏁';}else if(t.t==='rest'){ic='🛌';}
+else if(t.t==='free'){ic='💰';}else if(t.t==='gorest'){ic='👉';}
+else if(t.t==='tax'){ic='🧾';pr=t.amt;}else if(t.t==='card'){ic='🎓';}
+h+='<div class="tile" id="t'+i+'" style="grid-row:'+(r+1)+';grid-column:'+(c+1)+'" data-i="'+i+'">'+bar+(ic?'<div class="ic">'+ic+'</div>':'')+'<div class="nm">'+(t.n||'')+'</div><div class="pr">'+pr+'</div><div class="tk" id="k'+i+'"></div></div>';});
 h+='<div id="center"></div></div>';$('app').innerHTML=h;
 document.querySelectorAll('.tile').forEach(e=>e.onclick=()=>tileInfo(+e.dataset.i));}
 function tileName(i){const t=tiles[i];if(t.n)return t.n;const m={start:'tStart',rest:'tRest',free:'tFree',gorest:'tGo',tax:'tTax',card:'tCard'};return U()[m[t.t]];}
@@ -150,62 +205,68 @@ if(t.t==='museum'){h+='<div>'+U().price+': '+t.price+'</div><div>'+U().rent+': 2
 if(t.t==='tax')h+='<div>'+t.amt+'</div>';
 if(G&&(t.t==='city'||t.t==='museum')){const o=G.owners[i];h+='<div>'+U().owner+': '+(o===undefined?U().bank:G.ps[o].name)+'</div>';}
 modal(h,U().ok);}
-function log(s){G.log.unshift(s);if(G.log.length>30)G.log.pop();}
+function log(k,...a){G.log.unshift({k:k,a:a});if(G.log.length>30)G.log.pop();}
+function logText(e){return e.k?fmt(U()[e.k],...e.a):e.a[0];}
 function cur(){return G.ps[G.cur];}
 function startTurn(){const p=cur();if(!p.alive){return nextTurn();}
-if(p.skip){p.skip=false;log(fmt(U().l_rest,p.name));return nextTurn();}
+if(p.skip){p.skip=false;log('l_rest',p.name);return nextTurn();}
 G.phase='roll';render();if(p.bot)setTimeout(roll,700);}
 function nextTurn(){if(G.over)return;let n=0;do{G.cur=(G.cur+1)%G.ps.length;if(G.cur===0)G.round++;n++;}while(!G.ps[G.cur].alive&&n<10);if(G.round>MAXR){G.over=true;return results();}startTurn();}
 function roll(){if(G.phase!=='roll'||G.over)return;const p=cur();const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
-log('🎲 '+p.name+': '+a+'+'+b);const old=p.pos;p.pos=(p.pos+a+b)%40;
-if(old+a+b>=40){p.cash+=SALARY;log(fmt(U().l_start,p.name,SALARY));}
+log(null,'🎲 '+p.name+': '+a+'+'+b);const old=p.pos;p.pos=(p.pos+a+b)%40;
+if(old+a+b>=40){p.cash+=SALARY;log('l_start',p.name,SALARY);}
 land();}
 function pay(p,amt,to){const paid=Math.min(Math.max(p.cash,0),amt);p.cash-=amt;if(to)to.cash+=paid;
-if(p.cash<0){p.alive=false;p.cash=0;const idx=G.ps.indexOf(p);for(const k in G.owners)if(G.owners[k]===idx)delete G.owners[k];log(fmt(U().l_bank,p.name));checkWin();}}
-function checkWin(){const al=G.ps.filter(x=>x.alive);if(al.length===1){G.over=true;log(fmt(U().l_win,al[0].name));render();setTimeout(results,300);}}
+if(p.cash<0){p.alive=false;p.cash=0;const idx=G.ps.indexOf(p);for(const k in G.owners)if(G.owners[k]===idx)delete G.owners[k];log('l_bank',p.name);checkWin();}}
+function checkWin(){const al=G.ps.filter(x=>x.alive);if(al.length===1){G.over=true;log('l_win',al[0].name);render();setTimeout(results,300);}}
 function land(){const p=cur(),i=p.pos,t=tiles[i],idx=G.cur;
 if(t.t==='city'||t.t==='museum'){const o=G.owners[i];
  if(o===undefined){if(p.cash>=t.price){G.phase='buy';render();if(p.bot)setTimeout(()=>{(p.cash>=t.price+150)?buy():skipBuy();},700);return;}
-  log(fmt(U().l_nobuy,p.name,tileName(i)));}
- else if(o!==idx){const r=rentOf(i);log(fmt(U().l_rent,p.name,G.ps[o].name,r));pay(p,r,G.ps[o]);}}
-else if(t.t==='tax'){log(fmt(U().l_tax,p.name,t.amt));pay(p,t.amt,null);}
-else if(t.t==='free'){p.cash+=25;log(fmt(U().l_free,p.name,25));}
-else if(t.t==='gorest'){p.pos=10;p.skip=true;log(fmt(U().l_gorest,p.name));}
+  log('l_nobuy',p.name,tileName(i));}
+ else if(o!==idx){const r=rentOf(i);log('l_rent',p.name,G.ps[o].name,r);pay(p,r,G.ps[o]);}}
+else if(t.t==='tax'){log('l_tax',p.name,t.amt);pay(p,t.amt,null);}
+else if(t.t==='free'){p.cash+=25;log('l_free',p.name,25);}
+else if(t.t==='gorest'){p.pos=10;p.skip=true;log('l_gorest',p.name);}
 else if(t.t==='card'){drawCard();return;}
 if(G.over)return;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);}
-function buy(){const p=cur(),i=p.pos,t=tiles[i];if(G.phase!=='buy')return;p.cash-=t.price;G.owners[i]=G.cur;log(fmt(U().l_buy,p.name,tileName(i),t.price));G.phase='end';render();if(p.bot)setTimeout(endTurn,500);}
+function buy(){const p=cur(),i=p.pos,t=tiles[i];if(G.phase!=='buy')return;p.cash-=t.price;G.owners[i]=G.cur;log('l_buy',p.name,tileName(i),t.price);G.phase='end';render();if(p.bot)setTimeout(endTurn,500);}
 function skipBuy(){if(G.phase!=='buy')return;G.phase='end';render();if(cur().bot)setTimeout(endTurn,500);}
 function endTurn(){if(G.phase!=='end'||G.over)return;nextTurn();}
-function drawCard(){const p=cur(),c=CARDS[Math.floor(Math.random()*CARDS.length)];const[title,text]=c.tx[lang].split('|');
-log(fmt(U().l_card,p.name));let m=c.m||0,note='';
-if(c.fund&&p.cash>=400){m=0;note=U().waived;}
-if(c.div){const idx=G.ps.indexOf(p);const cs=new Set();for(const k in G.owners)if(G.owners[k]===idx&&tiles[k].t==='city')cs.add(tiles[k].c);if(cs.size>=3){m=0;note=U().waived;}}
-if(m<0&&p.ins&&!c.ins){m=0;p.ins=false;note=U().waived;}
+function cardHtml(ev){const c=CARDS[ev.i];const[title,text]=c.tx[lang].split('|');
+ const eff=(ev.m?'<span class="'+(ev.m>0?'pos':'neg')+'">'+(ev.m>0?'+':'')+ev.m+' '+U().cash+'</span>':'')+(ev.c?' <span class="pos">+'+ev.c+' '+U().cit+'</span>':'');
+ return '<small>'+U().edu+(ev.p?' · '+ev.p:'')+'</small><h3>🎓 '+title+'</h3><div>'+text+'</div><div class="eff">'+eff+'</div>'+(ev.n?'<div class="pos">'+U().waived+'</div>':'');}
+function showCard(ev){modal(cardHtml(ev),U().ok);}
+function drawCard(){const p=cur(),idx=Math.floor(Math.random()*CARDS.length),c=CARDS[idx];
+log('l_card',p.name);let m=c.m||0,note=false;
+if(c.fund&&p.cash>=400){m=0;note=true;}
+if(c.div){const pi=G.ps.indexOf(p);const cs=new Set();for(const k in G.owners)if(G.owners[k]===pi&&tiles[k].t==='city')cs.add(tiles[k].c);if(cs.size>=3){m=0;note=true;}}
+if(m<0&&p.ins&&!c.ins){m=0;p.ins=false;note=true;}
 if(c.ins)p.ins=true;
 const cit=c.c||0;
 const fin=()=>{if(m>=0)p.cash+=m;else pay(p,-m,null);p.cit+=cit;if(G.over)return;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);};
-const eff=(m?'<span class="'+(m>0?'pos':'neg')+'">'+(m>0?'+':'')+m+' '+U().cash+'</span>':'')+(cit?' <span class="pos">+'+cit+' '+U().cit+'</span>':'');
-const h='<small>'+U().edu+'</small><h3>🎓 '+title+'</h3><div>'+text+'</div><div class="eff">'+eff+'</div>'+(note?'<div class="pos">'+note+'</div>':'');
+const ev={t:'card',i:idx,m:m,c:cit,n:note,p:p.name};
+if(ONLINE){fin();broadcastRaw(ev);showCard(ev);return;}
 if(p.bot){fin();return;}
-modal(h,U().ok,fin);}
+modal(cardHtml(ev),U().ok,fin);}
 function results(){const rows=G.ps.map((p,i)=>({p,n:p.alive?net(p):0})).sort((a,b)=>b.n-a.n);
 let h='<h3>🏆 '+U().results+'</h3><div><b>'+U().winner+': '+rows[0].p.name+'</b></div><br>';
 rows.forEach(r=>{h+='<div>'+r.p.name+' — '+U().net+': '+r.n+' · '+U().cit+': '+r.p.cit+'</div>';});
-G.over=true;modal(h,U().newgame,showSetup);}
+G.over=true;if(ONLINE&&HOST)broadcast();modal(h,U().newgame,leave);}
 function render(){if(!G)return;const p=cur();
 tiles.forEach((t,i)=>{const e=$('t'+i);if(!e)return;const nm=e.querySelector('.nm');if(!t.n)nm.textContent=tileName(i);
  const o=G.owners[i];e.style.boxShadow=o!==undefined?'inset 0 -5px 0 '+G.ps[o].col+', inset 0 0 0 2px '+G.ps[o].col:'none';
  $('k'+i).innerHTML=G.ps.map(q=>q.alive&&q.pos===i?'<i style="background:'+q.col+'"></i>':'').join('');});
-let h='';G.ps.forEach((q,i)=>{h+='<div class="pl'+(i===G.cur?' cur':'')+(q.alive?'':' dead')+'"><span class="dot" style="background:'+q.col+'"></span><span>'+q.name+(q.bot?' 🤖':'')+'</span><span>💵'+q.cash+'</span><span>⭐'+q.cit+'</span></div>';});
+let h='';G.ps.forEach((q,i)=>{h+='<div class="pl'+(i===G.cur?' cur':'')+(q.alive?'':' dead')+'"><span class="dot" style="background:'+q.col+'"></span><span>'+q.name+(q.bot?' 🤖':'')+(ONLINE&&i===MYIDX?' ◀':'')+'</span><span>💵'+q.cash+'</span><span>⭐'+q.cit+'</span></div>';});
 h+='<div style="margin:2px 0"><b>'+U().turn+' '+p.name+'</b> · '+G.round+'/'+MAXR+'</div><div class="btns">';
-if(!G.over&&!p.bot){
+if(myTurn()){
  if(G.phase==='roll')h+='<button id="b1">🎲 '+U().roll+'</button>';
  if(G.phase==='buy'){const t=tiles[p.pos];h+='<button id="b2">'+fmt(U().buyq,tileName(p.pos),t.price)+'</button><button class="sec" id="b3">'+U().skip+'</button>';}
- if(G.phase==='end')h+='<button id="b4">'+U().end+'</button>';
- h+='<button class="sec" id="b5" style="flex:0 0 100%">'+U().finish+'</button>';}
-h+='</div><div id="log">'+G.log.slice(0,6).map(x=>'<div>'+x+'</div>').join('')+'</div>';
+ if(G.phase==='end')h+='<button id="b4">'+U().end+'</button>';}
+if(!G.over&&(!ONLINE||HOST))h+='<button class="sec" id="b5" style="flex:0 0 100%">'+U().finish+'</button>';
+h+='</div><div id="log">'+G.log.slice(0,6).map(x=>'<div>'+logText(x)+'</div>').join('')+'</div>';
 $('center').innerHTML=h;
-const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',roll);f('b2',buy);f('b3',skipBuy);f('b4',endTurn);f('b5',results);}
+const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);
+broadcast();}
 setupLang();showSetup();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
