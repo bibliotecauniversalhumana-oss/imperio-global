@@ -93,6 +93,19 @@ pt:{local:'Partida local',create:'Criar sala online',join:'Entrar em sala',code:
 };
 Object.keys(UI2).forEach(l=>Object.assign(UI[l],UI2[l]));
 const LOGT={dice:'🎲 {0}: {1}+{2}'};
+const NAMEUI={
+es:{nm1:'Tu nombre',nmloc:'Nombres de los jugadores (opcional)'},
+en:{nm1:'Your name',nmloc:'Player names (optional)'},
+fr:{nm1:'Ton nom',nmloc:'Noms des joueurs (facultatif)'},
+it:{nm1:'Il tuo nome',nmloc:'Nomi dei giocatori (facoltativo)'},
+pt:{nm1:'Seu nome',nmloc:'Nomes dos jogadores (opcional)'}};
+Object.keys(NAMEUI).forEach(l=>Object.assign(UI[l],NAMEUI[l]));
+const clean=s=>String(s||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,12);
+let HNAME='',GNAME='';
+function savedName(){try{return localStorage.getItem('ig_name')||'';}catch(e){return '';}}
+function getName(){const v=clean($('pn')&&$('pn').value);try{localStorage.setItem('ig_name',v);}catch(e){}return v;}
+function nameFor(i,ps){const used=[];let base=i===0?(HNAME||'J1'):(clean(conns[i-1]&&conns[i-1].pname)||'J'+(i+1));let n=base,k=2;
+ for(let j=0;j<i;j++)used.push(ps&&ps[j]?ps[j].name:'');while(used.includes(n))n=base+' '+(k++);return n;}
 const CARDS=[
 {m:40,tx:{es:'Presupuesto|Anotaste tus ingresos y gastos y descubriste dónde se iba tu dinero. Lo que se mide se puede mejorar.',en:'Budget|You tracked your income and spending and found where your money was going. What you measure, you can improve.',fr:'Budget|Tu as noté tes revenus et tes dépenses et trouvé où partait ton argent. Ce qui se mesure peut s\'améliorer.',it:'Budget|Hai annotato entrate e spese e scoperto dove finivano i soldi. Ciò che si misura si può migliorare.',pt:'Orçamento|Você anotou receitas e gastos e descobriu para onde ia o dinheiro. O que se mede pode melhorar.'}},
 {m:-90,fund:1,tx:{es:'Fondo de emergencia|Se rompe tu equipo de trabajo. Con 3 a 6 meses de gastos ahorrados (aquí: 400 fichas en caja), una emergencia no te arruina.',en:'Emergency fund|Your work equipment breaks. With 3 to 6 months of expenses saved (here: 400 chips in hand), an emergency will not ruin you.',fr:'Fonds d\'urgence|Ton matériel de travail tombe en panne. Avec 3 à 6 mois de dépenses épargnés (ici : 400 jetons en caisse), une urgence ne te ruine pas.',it:'Fondo di emergenza|Si rompe la tua attrezzatura da lavoro. Con 3-6 mesi di spese risparmiati (qui: 400 fiches in cassa), un\'emergenza non ti rovina.',pt:'Fundo de emergência|Seu equipamento de trabalho quebra. Com 3 a 6 meses de despesas guardados (aqui: 400 fichas em caixa), uma emergência não te arruína.'}},
@@ -141,41 +154,43 @@ function modal(html,label,cb){const m=$('modal');$('mbox').innerHTML=html+'<div 
 function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;localStorage.setItem('ig_lang',lang);document.documentElement.lang=lang;if(G)render();else if(!peer)showSetup();};}
 function resetNet(){try{peer&&peer.destroy();}catch(e){}peer=null;conns=[];gconn=null;ONLINE=false;HOST=false;MYIDX=-1;resShown=false;G=null;}
 function leave(){resetNet();showSetup();}
-function showSetup(){G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><br><br><button id="go" style="width:100%">'+U().start+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
-$('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;newGame(h,b);};
+function showSetup(){G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><div id="lnames"></div><br><br><button id="go" style="width:100%">'+U().start+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><label>'+U().nm1+'</label><input id="pn" maxlength="12" placeholder="J1" value="'+savedName()+'" style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:0"><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
+const drawLN=()=>{const old=[...document.querySelectorAll('.ln')].map(e=>e.value);const n=+$('nh').value;let s='<label>'+U().nmloc+'</label>';for(let i=0;i<n;i++)s+='<input class="ln" maxlength="12" placeholder="J'+(i+1)+'" value="'+clean(old[i])+'" style="width:100%;padding:8px;font-size:15px;border-radius:10px;border:0;margin-bottom:4px">';$('lnames').innerHTML=s;};
+$('nh').onchange=drawLN;drawLN();
+$('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;const names=[...document.querySelectorAll('.ln')].map(e=>clean(e.value));newGame(h,b,names);};
 $('mk').onclick=createRoom;$('jn').onclick=()=>{const c=($('cd').value||'').trim().toUpperCase();if(c.length>=4)joinRoom(c);};}
-function newGame(h,b){const ps=[];for(let i=0;i<h+b;i++)ps.push({name:i<h?'J'+(i+1):'Bot'+(i-h+1),cash:START_CASH,pos:0,cit:0,bot:i>=h,alive:true,skip:false,ins:false,col:PCOL[i]});
+function newGame(h,b,names){const ps=[];for(let i=0;i<h+b;i++)ps.push({name:i<h?((names&&names[i])||'J'+(i+1)):'Bot'+(i-h+1),cash:START_CASH,pos:0,cit:0,bot:i>=h,alive:true,skip:false,ins:false,col:PCOL[i]});
 G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;buildBoard();startTurn();}
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 function createRoom(){if(typeof Peer==='undefined'){modal(U().errLib);return;}
- const code=genCode();resetNet();peer=new Peer(PFX+code);
+ if($('pn'))HNAME=getName();const code=genCode();resetNet();peer=new Peer(PFX+code);
  peer.on('open',()=>{HOST=true;ONLINE=true;MYIDX=0;lobby(code);});
  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){createRoom();}else{modal(U().errConn,null,leave);}});
  peer.on('connection',c=>{c.on('open',()=>{if(G||conns.length>=3){c.send({t:'full'});setTimeout(()=>c.close(),300);return;}
   conns.push(c);c.on('data',d=>onHostData(c,d));c.on('close',()=>onHostClose(c));lobbyUpdate(code);});});}
 function lobby(code){$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><h3>'+U().lobbyH+'</h3><div>'+U().share+'</div><div style="font-size:34px;letter-spacing:6px;font-weight:800;margin:10px 0">'+code+'</div><div id="lp"></div><br><button id="st" style="width:100%">'+U().start+'</button><br><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';
  $('lv').onclick=leave;$('st').onclick=startOnline;lobbyUpdate(code);}
-function lobbyUpdate(code){if(!$('lp'))return;const n=1+conns.length;$('lp').innerHTML=U().pcount+': '+n+'/4';$('st').disabled=n<2;
- conns.forEach((c,i)=>{try{c.send({t:'lobby',you:i+1,n:n});}catch(e){}});}
+function lobbyUpdate(code){if(!$('lp'))return;const n=1+conns.length;const nms=[HNAME||'J1'].concat(conns.map((x,k)=>clean(x.pname)||'J'+(k+2)));$('lp').innerHTML=U().pcount+': '+n+'/4<br>'+nms.map(x=>'👤 '+x).join('<br>');$('st').disabled=n<2;
+ conns.forEach((c,i)=>{try{c.send({t:'lobby',you:i+1,n:n,names:nms});}catch(e){}});}
 function startOnline(){if(conns.length<1)return;const ps=[];const n=1+conns.length;
- for(let i=0;i<n;i++)ps.push({name:'J'+(i+1),pid:i===0?'host':conns[i-1].peer,cash:START_CASH,pos:0,cit:0,bot:false,alive:true,skip:false,ins:false,col:PCOL[i]});
+ for(let i=0;i<n;i++)ps.push({name:nameFor(i,ps),pid:i===0?'host':conns[i-1].peer,cash:START_CASH,pos:0,cit:0,bot:false,alive:true,skip:false,ins:false,col:PCOL[i]});
  G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;buildBoard();startTurn();}
-function onHostData(c,d){if(!G||!d||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==G.cur)return;doAct(d.a);}
+function onHostData(c,d){if(!d)return;if(d.t==='hello'){c.pname=clean(d.name);lobbyUpdate();return;}if(!G||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==G.cur)return;doAct(d.a);}
 function onHostClose(c){conns=conns.filter(x=>x!==c);if(!G){lobbyUpdate();return;}
  const i=G.ps.findIndex(p=>p.pid===c.peer);if(i<0)return;const p=G.ps[i];if(p.bot)return;p.bot=true;log('l_dc',p.name);
  if(G.cur===i&&p.alive&&!G.over){const ph=G.phase;setTimeout(()=>{if(G.cur!==i)return;if(ph==='roll')roll();else if(ph==='buy')skipBuy();else if(ph==='end')endTurn();},400);}
  render();}
 function joinRoom(code){if(typeof Peer==='undefined'){modal(U().errLib);return;}
- resetNet();peer=new Peer();let opened=false;
+ GNAME=getName();resetNet();peer=new Peer();let opened=false;
  const fail=()=>{if(opened)return;modal(U().errConn,null,leave);};
  setTimeout(fail,12000);
  peer.on('error',()=>fail());
  peer.on('open',()=>{gconn=peer.connect(PFX+code,{serialization:'json'});
-  gconn.on('open',()=>{opened=true;ONLINE=true;HOST=false;waitScreen(0);});
+  gconn.on('open',()=>{opened=true;ONLINE=true;HOST=false;gconn.send({t:'hello',name:GNAME});waitScreen(0);});
   gconn.on('data',onGuestData);gconn.on('close',()=>{if(ONLINE){modal(U().errConn,null,leave);}});gconn.on('error',()=>fail());});}
-function waitScreen(you){$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().waitHost+'</div><br><div>'+(you?U().youare+': <b>J'+(you+1)+'</b>':'')+'</div><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';$('lv').onclick=leave;}
+function waitScreen(you,names){$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().waitHost+'</div><br><div>'+(names?names.map((x,k)=>(k===you?'<b>👤 '+clean(x)+'</b>':'👤 '+clean(x))).join('<br>'):'')+'</div><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';$('lv').onclick=leave;}
 function onGuestData(m){if(!m)return;
- if(m.t==='lobby'){MYIDX=m.you;waitScreen(m.you);}
+ if(m.t==='lobby'){MYIDX=m.you;waitScreen(m.you,m.names);}
  else if(m.t==='full'){modal(U().full,null,leave);}
  else if(m.t==='state'){const first=!G;G=m.G;MYIDX=m.you;if(first)buildBoard();render();if(G.over&&!resShown){resShown=true;results();}}
  else if(m.t==='card'){showCard(m);}}
