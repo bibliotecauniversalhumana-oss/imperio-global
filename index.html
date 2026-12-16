@@ -49,7 +49,11 @@ body.playing h1,body.playing #lang{display:none}
 .pl.cur{background:#2a5fa8;box-shadow:0 0 0 2px #ffb300}
 .pl.dead{opacity:.35;text-decoration:line-through}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
-.turnline{text-align:center}
+.turnline{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+button.mini{flex:none;padding:6px 10px;font-size:13px}
+#xpop{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+#xpop .box{background:#fff;color:#222;border-radius:14px;padding:18px;max-width:420px;width:100%;font-size:16px}
+#xpop h3{margin:0 0 8px}
 #stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0}
 .btns{display:flex;gap:6px;flex-wrap:wrap}
 .btns button{flex:1;padding:10px 6px;font-size:clamp(13px,3.6vmin,16px)}
@@ -85,6 +89,7 @@ button.bigbtn{padding:18px 8px;font-size:clamp(18px,5.4vmin,24px);border-radius:
 <select id="lang"></select>
 <div id="app"></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
+<div id="xpop"><div class="box" id="xbox"></div></div>
 <script type="module">
 try{
  const V='13.5.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
@@ -147,6 +152,14 @@ it:{local:'Partita locale',create:'Crea stanza online',join:'Unisciti a una stan
 pt:{local:'Partida local',create:'Criar sala online',join:'Entrar em sala',code:'Código da sala',myname:'Seu nome',wait:'Aguardando o anfitrião…',plist:'Jogadores',startg:'Iniciar partida',conn:'Conectando…',hostleft:'O anfitrião se desconectou.',nopeer:'Não foi possível carregar a conexão online. Verifique sua internet.',err:'Não foi possível conectar',full:'A sala está cheia ou já começou.',share:'Compartilhe este código com seus amigos:',back:'Voltar',l_left:'{0} desconectou; um bot assume o lugar',online:'Online'}
 };
 Object.keys(UI2).forEach(l=>Object.assign(UI[l],UI2[l]));
+const UI3={
+es:{back:"Volver",exitq:"¿Volver al menú principal? Se cerrará la partida actual.",exitHost:"Como eres el anfitrión, la sala se cerrará para todos.",stay:"Seguir jugando",exitgo:"Volver al menú"},
+en:{back:"Back",exitq:"Return to the main menu? The current game will close.",exitHost:"You are the host: the room will close for everyone.",stay:"Keep playing",exitgo:"Back to menu"},
+fr:{back:"Retour",exitq:"Revenir au menu principal ? La partie en cours sera fermée.",exitHost:"Vous êtes l'hôte : le salon sera fermé pour tous.",stay:"Continuer à jouer",exitgo:"Retour au menu"},
+it:{back:"Indietro",exitq:"Tornare al menu principale? La partita in corso verrà chiusa.",exitHost:"Sei l'host: la stanza verrà chiusa per tutti.",stay:"Continua a giocare",exitgo:"Torna al menu"},
+pt:{back:"Voltar",exitq:"Voltar ao menu principal? A partida atual será encerrada.",exitHost:"Você é o anfitrião: a sala será fechada para todos.",stay:"Continuar jogando",exitgo:"Voltar ao menu"}
+};
+Object.keys(UI3).forEach(l=>Object.assign(UI[l],UI3[l]));
 const LOGT={dice:'🎲 {0}: {1}+{2}'};
 const NAMEUI={
 es:{nm1:'Tu nombre',nmloc:'Nombres de los jugadores (opcional)'},
@@ -214,7 +227,7 @@ function modal(html,label,cb){const btn='<div class="btns" style="margin-top:12p
  const m=$('modal');$('mbox').innerHTML=html+btn;m.style.display='flex';$('mok').onclick=()=>{m.style.display='none';cb&&cb();};}
 function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;try{localStorage.setItem('ig_lang',lang);}catch(e){}document.documentElement.lang=lang;if(G)render();else if(!ROOM)showSetup();};}
 function leave(){resetNet();showSetup();}
-function showSetup(){document.body.classList.remove('playing');freeOrient();G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><div id="lnames"></div><br><br><button id="go" style="width:100%">'+U().start+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><label>'+U().nm1+'</label><input id="pn" maxlength="12" placeholder="J1" value="'+savedName()+'" style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:0"><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
+function showSetup(){document.body.classList.remove('playing');freeOrient();try{$('xpop').style.display='none';}catch(e){}try{if(history.state&&history.state.g)history.back();}catch(e){}G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><div id="lnames"></div><br><br><button id="go" style="width:100%">'+U().start+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><label>'+U().nm1+'</label><input id="pn" maxlength="12" placeholder="J1" value="'+savedName()+'" style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:0"><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
 const drawLN=()=>{const old=[...document.querySelectorAll('.ln')].map(e=>e.value);const n=+$('nh').value;let s='<label>'+U().nmloc+'</label>';for(let i=0;i<n;i++)s+='<input class="ln" maxlength="12" placeholder="J'+(i+1)+'" value="'+clean(old[i])+'" style="width:100%;padding:8px;font-size:15px;border-radius:10px;border:0;margin-bottom:4px">';$('lnames').innerHTML=s;};
 $('nh').onchange=drawLN;drawLN();
 $('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;const names=[...document.querySelectorAll('.ln')].map(e=>clean(e.value));newGame(h,b,names);};
@@ -356,11 +369,18 @@ function act(a){
  if(ONLINE&&!HOST){if(!ROOM||!fbOK())return;
   FB.addDoc(FB.collection(FB.db,'rooms',ROOM,'acts'),{uid:MYUID,a:a,expireAt:exp()}).catch(e=>console.warn(e));return;}
  doAct(a);}
+function askExit(){const x=$('xpop');if(!x||!$('board'))return;
+ $('xbox').innerHTML='<h3>'+U().exitq+'</h3>'+((ONLINE&&HOST)?'<div>'+U().exitHost+'</div>':'')+'<div class="btns col" style="margin-top:12px"><button class="sec" id="xs">'+U().stay+'</button><button id="xo">'+U().exitgo+'</button></div>';
+ x.style.display='flex';
+ $('xs').onclick=()=>{x.style.display='none';};
+ $('xo').onclick=()=>{x.style.display='none';leave();};}
+function pushGame(){try{if(!(history.state&&history.state.g))history.pushState({g:1},'');}catch(e){}}
+try{window.addEventListener('popstate',()=>{if(document.body.classList.contains('playing')){try{history.pushState({g:1},'');}catch(e){}askExit();}});}catch(e){}
 function tryLandscape(){try{const d=document.documentElement;
  const fs=(!document.fullscreenElement&&d.requestFullscreen)?d.requestFullscreen().catch(()=>{}):Promise.resolve();
  Promise.resolve(fs).then(()=>{try{return screen.orientation.lock('landscape');}catch(e){}}).catch(()=>{});}catch(e){}}
 function freeOrient(){try{screen.orientation.unlock();}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){}}
-function buildBoard(){document.body.classList.add('playing');tryLandscape();popBlock=false;let h='<h1>🌍 Imperio Global</h1><div id="board">';
+function buildBoard(){document.body.classList.add('playing');tryLandscape();pushGame();popBlock=false;let h='<h1>🌍 Imperio Global</h1><div id="board">';
 tiles.forEach((t,i)=>{const[r,c]=pos(i);let ic='',nm='',pr='',bar='';
 if(t.t==='city'){bar='<div class="bar" style="background:'+CCOL[t.c]+'"></div>';nm=t.n;pr=t.price;}
 else if(t.t==='museum'){ic='🏛️';nm=t.n;pr=t.price;}
@@ -433,7 +453,7 @@ tiles.forEach((t,i)=>{const e=$('t'+i);if(!e)return;e.classList.toggle('here',i=
  const o=G.owners[i];e.style.boxShadow=o!==undefined?'inset 0 -5px 0 '+G.ps[o].col+', inset 0 0 0 2px '+G.ps[o].col:'none';
  $('k'+i).innerHTML=G.ps.map(q=>q.alive&&q.pos===i?'<i style="background:'+q.col+'"></i>':'').join('');});
 let h='<div id="cl">';G.ps.forEach((q,i)=>{h+='<div class="pl'+(i===G.cur?' cur':'')+(q.alive?'':' dead')+'"><span class="dot" style="background:'+q.col+'"></span><span>'+q.name+(q.bot?' 🤖':'')+(ONLINE&&i===MYIDX?' ◀':'')+'</span><span>💵'+q.cash+'</span><span>⭐'+q.cit+'</span></div>';});
-h+='<div class="turnline"><b>'+U().turn+' '+p.name+'</b> · '+G.round+'/'+MAXR+'</div><div id="log">'+G.log.slice(0,5).map(x=>'<div>'+logText(x)+'</div>').join('')+'</div></div><div id="cr"><div id="stage">';
+h+='<div class="turnline"><button class="sec mini" id="bb">← '+U().back+'</button><span><b>'+U().turn+' '+p.name+'</b> · '+G.round+'/'+MAXR+'</span></div><div id="log">'+G.log.slice(0,5).map(x=>'<div>'+logText(x)+'</div>').join('')+'</div></div><div id="cr"><div id="stage">';
 if(myTurn()){
  if(G.phase==='roll')h+='<button class="bigbtn" id="b1">🎲 '+U().roll+'</button>';
  if(G.phase==='buy'){const t=tiles[p.pos];
@@ -442,7 +462,7 @@ if(myTurn()){
 h+='</div>';
 if(!G.over&&(!ONLINE||HOST))h+='<button class="sec" id="b5" style="padding:6px;font-size:12px">'+U().finish+'</button>';
 h+='</div>';$('center').innerHTML=h;
-const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);
+const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);f('bb',askExit);
 broadcast();}
 setupLang();showSetup();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
