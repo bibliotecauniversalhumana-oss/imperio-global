@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d47a1">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Imperio Global</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b1f3a;color:#fff;display:flex;justify-content:center}
+#app{width:100%;max-width:600px;padding:6px}
+h1{font-size:20px;margin:6px 0;text-align:center}
+.setup{background:#12305a;border-radius:14px;padding:16px;margin-top:20px}
+.setup label{display:block;margin:12px 0 4px;font-size:14px}
+select,button{font-size:16px;border-radius:10px;border:0;padding:10px 12px}
+select{width:100%}
+button{background:#ffb300;color:#222;font-weight:700;cursor:pointer}
+button.sec{background:#455a7c;color:#fff}
+button:disabled{opacity:.4}
+.note{font-size:11px;opacity:.75;margin-top:10px;text-align:center}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#modal .box{background:#fff;color:#222;border-radius:14px;padding:18px;max-width:420px;width:100%}
+#modal h3{margin:0 0 8px}
+#modal .eff{font-weight:800;font-size:20px;margin:8px 0}
+.pos{color:#2e7d32}.neg{color:#c62828}
+input{width:100%;font-size:16px;border-radius:10px;border:0;padding:10px 12px;margin-bottom:6px}
+#lang{position:fixed;top:4px;right:4px;width:auto;font-size:12px;padding:4px;z-index:5}
+
+body.playing{height:100dvh;overflow:hidden;background:#06142b}
+body.playing #app{max-width:560px;height:100dvh;padding:0}
+body.playing h1,body.playing #lang{display:none}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(14,1fr);gap:1px;width:100%;height:100%;background:#0a1a30}
+.tile{background:#f5f1e6;color:#222;font-size:clamp(8px,2.5vw,12px);line-height:1.05;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;position:relative;padding:0;min-width:0;min-height:0}
+.tile .bar{width:100%;height:5px;flex:none}
+.tile .nm{flex:1;display:flex;align-items:center;justify-content:center;padding:0 1px;font-weight:700;font-size:.9em;word-break:break-word}
+.tile .nm.long{font-size:.78em}
+.tile.k-tax .nm,.tile.k-gorest .nm,.tile.k-card .nm,.tile.k-rest .nm,.tile.k-free .nm{font-size:.75em}
+.tile .pr{flex:none;font-size:.95em;opacity:.8;min-height:1em}
+.tile .ic{font-size:1.5em;flex:none;margin-top:2px}
+.tile .tk{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:12px;padding-bottom:1px}
+.tk i{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 2px #000}
+.tile.k-start{background:#e3f4e1}.tile.k-rest{background:#e8e3f4}.tile.k-free{background:#fff4d6}
+.tile.k-gorest{background:#fde4e4}.tile.k-tax{background:#ffe9d2}.tile.k-card{background:#e1effc}.tile.k-museum{background:#efe2f5}
+.tile.here{outline:3px solid #ffb300;outline-offset:-3px;z-index:2}
+#center,#cpop{grid-row:2/14;grid-column:2/8;min-width:0;min-height:0}
+#center{background:radial-gradient(circle at 50% 25%,#1b4a86,#0e2748 70%);padding:8px;display:flex;flex-direction:column;gap:8px;overflow:hidden;font-size:clamp(12px,3.6vw,16px)}
+.pl{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;padding:5px 7px;border-radius:9px;background:#0b224499}
+.pl.cur{background:#2a5fa8;box-shadow:0 0 0 2px #ffb300}
+.pl.dead{opacity:.35;text-decoration:line-through}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.turnline{text-align:center}
+#stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{flex:1;padding:10px 6px;font-size:clamp(13px,3.6vw,16px)}
+.btns.col{flex-direction:column}
+button.bigbtn{padding:18px 8px;font-size:clamp(18px,5.4vw,24px);border-radius:14px}
+.dcard{background:#f5f1e6;color:#222;border-radius:12px;padding:10px;text-align:center}
+.dcard h3{margin:0 0 4px}
+#log{font-size:clamp(10px,2.8vw,12px);opacity:.85;border-top:1px solid #2c5a99;padding-top:4px;max-height:5.6em;overflow:hidden}
+#cpop{display:none;align-items:center;justify-content:center;padding:8px;background:#000c;z-index:5}
+#cpop .pbox{background:#fff;color:#222;border-radius:14px;padding:14px;width:100%;max-height:100%;overflow:auto;font-size:clamp(13px,3.7vw,16px)}
+#cpop h3{margin:0 0 8px}
+#cpop .eff{font-weight:800;font-size:20px;margin:8px 0}
+</style>
+</head>
+<body>
+<select id="lang"></select>
+<div id="app"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script type="module">
+try{
+ const V='13.5.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
+ const [appM,authM,fsM]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ const app=appM.initializeApp({
+  apiKey:"AIzaSyDOXStjbfR-Gbp6nMhBBM97RV8jv3-AdTA",
+  authDomain:"imperio-global-2bf35.firebaseapp.com",
+  projectId:"imperio-global-2bf35",
+  storageBucket:"imperio-global-2bf35.firebasestorage.app",
+  messagingSenderId:"871277659364",
+  appId:"1:871277659364:web:45fe7679c9b30a570a98f1",
+  measurementId:"G-FWJ6X68M3W"});
+ const db=fsM.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
+ window.FB={ready:true,auth:authM.getAuth(app),db:db,signInAnonymously:authM.signInAnonymously,
+  doc:fsM.doc,collection:fsM.collection,setDoc:fsM.setDoc,getDoc:fsM.getDoc,updateDoc:fsM.updateDoc,
+  deleteDoc:fsM.deleteDoc,addDoc:fsM.addDoc,onSnapshot:fsM.onSnapshot};
+ try{const an=await import(B+'firebase-analytics.js');an.getAnalytics(app);}catch(e){}
+}catch(e){console.warn('Firebase no disponible',e);}
+</script>
+<script>
+const LANGS={es:'Español',en:'English',fr:'Français',it:'Italiano',pt:'Português'};
+const UI={
+es:{online:'Jugar en línea',create:'Crear sala',code:'Código de sala',join:'Unirse',lobbyH:'Sala',share:'Comparte este código:',pcount:'Jugadores conectados',waitHost:'Esperando que el anfitrión comience…',leave:'Salir',errConn:'No se pudo conectar. Revisa el código y tu conexión.',errLib:'El multijugador necesita conexión a internet.',youare:'Tú eres',l_dc:'{0} se desconectó; ahora juega un bot',full:'Sala llena o partida ya iniciada',sub:'Compra ciudades y museos. Aprende finanzas jugando.',humans:'Jugadores humanos',bots:'Bots',start:'Comenzar',roll:'Tirar dados',buy:'Comprar',skip:'No comprar',end:'Terminar turno',finish:'Terminar partida',cash:'Fichas',cit:'Ciudadanía',owner:'Dueño',bank:'Banco',rent:'Alquiler',price:'Precio',turn:'Turno de',ok:'Entendido',results:'Resultados',newgame:'Nueva partida',net:'Patrimonio',visitors:'Visitantes al año',edu:'Tarjeta educativa',waived:'Tu preparación evitó la pérdida.',free:'Libre',none:'Nadie',
+ note:'Fichas virtuales sin valor real, no retirables. Juego educativo: no garantiza resultados financieros.',
+ tStart:'Salida',tRest:'Descanso',tFree:'Ahorro',tGo:'A descansar',tTax:'Impuestos',tCard:'Educación',tMuseum:'Museo',
+ c:['África','Latinoamérica','Oceanía','Asia','Europa','Norteamérica'],
+ buyq:'¿Comprar {0} por {1}?',winner:'Ganador',
+ l_buy:'{0} compra {1} por {2}',l_rent:'{0} paga {2} de alquiler a {1}',l_start:'{0} pasa por la salida: +{1}',l_tax:'{0} paga {1} de impuestos',l_bank:'{0} quiebra',l_win:'{0} gana la partida',l_rest:'{0} descansa este turno',l_gorest:'{0} va a descansar',l_free:'{0} cobra {1} de ahorro',l_card:'{0} roba una tarjeta educativa',l_nobuy:'{0} no tiene fichas para comprar {1}'},
+en:{online:'Play online',create:'Create room',code:'Room code',join:'Join',lobbyH:'Room',share:'Share this code:',pcount:'Connected players',waitHost:'Waiting for the host to start…',leave:'Leave',errConn:'Could not connect. Check the code and your connection.',errLib:'Multiplayer needs an internet connection.',youare:'You are',l_dc:'{0} disconnected; a bot plays now',full:'Room full or game already started',sub:'Buy cities and museums. Learn finance by playing.',humans:'Human players',bots:'Bots',start:'Start',roll:'Roll dice',buy:'Buy',skip:'Pass',end:'End turn',finish:'Finish game',cash:'Chips',cit:'Citizenship',owner:'Owner',bank:'Bank',rent:'Rent',price:'Price',turn:'Turn of',ok:'Got it',results:'Results',newgame:'New game',net:'Net worth',visitors:'Visitors per year',edu:'Education card',waived:'Your preparation avoided the loss.',free:'Free',none:'Nobody',
+ note:'Virtual chips with no real value, not withdrawable. Educational game: it does not guarantee financial results.',
+ tStart:'Start',tRest:'Rest',tFree:'Savings',tGo:'Go rest',tTax:'Taxes',tCard:'Education',tMuseum:'Museum',
+ c:['Africa','Latin America','Oceania','Asia','Europe','North America'],
+ buyq:'Buy {0} for {1}?',winner:'Winner',
+ l_buy:'{0} buys {1} for {2}',l_rent:'{0} pays {2} rent to {1}',l_start:'{0} passes Start: +{1}',l_tax:'{0} pays {1} in taxes',l_bank:'{0} goes bankrupt',l_win:'{0} wins the game',l_rest:'{0} rests this turn',l_gorest:'{0} goes to rest',l_free:'{0} collects {1} in savings',l_card:'{0} draws an education card',l_nobuy:'{0} cannot afford {1}'},
+fr:{online:'Jouer en ligne',create:'Créer une salle',code:'Code de la salle',join:'Rejoindre',lobbyH:'Salle',share:'Partage ce code :',pcount:'Joueurs connectés',waitHost:'En attente du démarrage par l\'hôte…',leave:'Quitter',errConn:'Connexion impossible. Vérifie le code et ta connexion.',errLib:'Le multijoueur nécessite une connexion internet.',youare:'Tu es',l_dc:'{0} s\'est déconnecté ; un bot joue à sa place',full:'Salle pleine ou partie déjà commencée',sub:'Achète des villes et des musées. Apprends la finance en jouant.',humans:'Joueurs humains',bots:'Bots',start:'Commencer',roll:'Lancer les dés',buy:'Acheter',skip:'Passer',end:'Fin du tour',finish:'Terminer la partie',cash:'Jetons',cit:'Citoyenneté',owner:'Propriétaire',bank:'Banque',rent:'Loyer',price:'Prix',turn:'Tour de',ok:'Compris',results:'Résultats',newgame:'Nouvelle partie',net:'Patrimoine',visitors:'Visiteurs par an',edu:'Carte éducative',waived:'Ta préparation a évité la perte.',free:'Libre',none:'Personne',
+ note:'Jetons virtuels sans valeur réelle, non retirables. Jeu éducatif : aucune garantie de résultats financiers.',
+ tStart:'Départ',tRest:'Repos',tFree:'Épargne',tGo:'Va te reposer',tTax:'Impôts',tCard:'Éducation',tMuseum:'Musée',
+ c:['Afrique','Amérique latine','Océanie','Asie','Europe','Amérique du Nord'],
+ buyq:'Acheter {0} pour {1} ?',winner:'Gagnant',
+ l_buy:'{0} achète {1} pour {2}',l_rent:'{0} paie {2} de loyer à {1}',l_start:'{0} passe par le départ : +{1}',l_tax:'{0} paie {1} d\'impôts',l_bank:'{0} fait faillite',l_win:'{0} gagne la partie',l_rest:'{0} se repose ce tour',l_gorest:'{0} va se reposer',l_free:'{0} touche {1} d\'épargne',l_card:'{0} pioche une carte éducative',l_nobuy:'{0} n\'a pas assez pour {1}'},
+it:{online:'Gioca online',create:'Crea stanza',code:'Codice stanza',join:'Entra',lobbyH:'Stanza',share:'Condividi questo codice:',pcount:'Giocatori connessi',waitHost:'In attesa che l\'host inizi…',leave:'Esci',errConn:'Connessione non riuscita. Controlla il codice e la connessione.',errLib:'Il multigiocatore richiede una connessione internet.',youare:'Tu sei',l_dc:'{0} si è disconnesso; ora gioca un bot',full:'Stanza piena o partita già iniziata',sub:'Compra città e musei. Impara la finanza giocando.',humans:'Giocatori umani',bots:'Bot',start:'Inizia',roll:'Lancia i dadi',buy:'Compra',skip:'Passa',end:'Fine turno',finish:'Termina partita',cash:'Fiches',cit:'Cittadinanza',owner:'Proprietario',bank:'Banca',rent:'Affitto',price:'Prezzo',turn:'Turno di',ok:'Capito',results:'Risultati',newgame:'Nuova partita',net:'Patrimonio',visitors:'Visitatori all\'anno',edu:'Carta educativa',waived:'La tua preparazione ha evitato la perdita.',free:'Libero',none:'Nessuno',
+ note:'Fiches virtuali senza valore reale, non prelevabili. Gioco educativo: non garantisce risultati finanziari.',
+ tStart:'Via',tRest:'Riposo',tFree:'Risparmio',tGo:'Vai a riposare',tTax:'Tasse',tCard:'Educazione',tMuseum:'Museo',
+ c:['Africa','America Latina','Oceania','Asia','Europa','Nord America'],
+ buyq:'Comprare {0} per {1}?',winner:'Vincitore',
+ l_buy:'{0} compra {1} per {2}',l_rent:'{0} paga {2} di affitto a {1}',l_start:'{0} passa dal via: +{1}',l_tax:'{0} paga {1} di tasse',l_bank:'{0} fallisce',l_win:'{0} vince la partita',l_rest:'{0} riposa questo turno',l_gorest:'{0} va a riposare',l_free:'{0} incassa {1} di risparmio',l_card:'{0} pesca una carta educativa',l_nobuy:'{0} non può permettersi {1}'},
+pt:{online:'Jogar online',create:'Criar sala',code:'Código da sala',join:'Entrar',lobbyH:'Sala',share:'Compartilhe este código:',pcount:'Jogadores conectados',waitHost:'Aguardando o anfitrião começar…',leave:'Sair',errConn:'Não foi possível conectar. Verifique o código e sua conexão.',errLib:'O multijogador precisa de conexão com a internet.',youare:'Você é',l_dc:'{0} desconectou; agora um bot joga',full:'Sala cheia ou partida já iniciada',sub:'Compre cidades e museus. Aprenda finanças jogando.',humans:'Jogadores humanos',bots:'Bots',start:'Começar',roll:'Lançar dados',buy:'Comprar',skip:'Passar',end:'Terminar turno',finish:'Terminar partida',cash:'Fichas',cit:'Cidadania',owner:'Dono',bank:'Banco',rent:'Aluguel',price:'Preço',turn:'Vez de',ok:'Entendi',results:'Resultados',newgame:'Nova partida',net:'Patrimônio',visitors:'Visitantes por ano',edu:'Carta educativa',waived:'Sua preparação evitou a perda.',free:'Livre',none:'Ninguém',
+ note:'Fichas virtuais sem valor real, não retiráveis. Jogo educativo: não garante resultados financeiros.',
+ tStart:'Início',tRest:'Descanso',tFree:'Poupança',tGo:'Vá descansar',tTax:'Impostos',tCard:'Educação',tMuseum:'Museu',
+ c:['África','América Latina','Oceania','Ásia','Europa','América do Norte'],
+ buyq:'Comprar {0} por {1}?',winner:'Vencedor',
+ l_buy:'{0} compra {1} por {2}',l_rent:'{0} paga {2} de aluguel a {1}',l_start:'{0} passa pelo início: +{1}',l_tax:'{0} paga {1} de impostos',l_bank:'{0} vai à falência',l_win:'{0} vence a partida',l_rest:'{0} descansa neste turno',l_gorest:'{0} vai descansar',l_free:'{0} recebe {1} de poupança',l_card:'{0} compra uma carta educativa',l_nobuy:'{0} não tem fichas para {1}'}
+};
+
+const UI2={
+es:{local:'Partida local',create:'Crear sala en línea',join:'Unirse a sala',code:'Código de sala',myname:'Tu nombre',wait:'Esperando al anfitrión…',plist:'Jugadores',startg:'Iniciar partida',conn:'Conectando…',hostleft:'El anfitrión se desconectó.',nopeer:'No se pudo cargar la conexión en línea. Revisa tu internet.',err:'No se pudo conectar',full:'La sala está llena o ya empezó.',share:'Comparte este código con tus amigos:',back:'Volver',l_left:'{0} se desconectó; un bot toma su lugar',online:'En línea'},
+en:{local:'Local game',create:'Create online room',join:'Join room',code:'Room code',myname:'Your name',wait:'Waiting for the host…',plist:'Players',startg:'Start game',conn:'Connecting…',hostleft:'The host disconnected.',nopeer:'Could not load the online connection. Check your internet.',err:'Could not connect',full:'The room is full or already started.',share:'Share this code with your friends:',back:'Back',l_left:'{0} disconnected; a bot takes over',online:'Online'},
+fr:{local:'Partie locale',create:'Créer une salle en ligne',join:'Rejoindre une salle',code:'Code de la salle',myname:'Ton nom',wait:'En attente de l\'hôte…',plist:'Joueurs',startg:'Lancer la partie',conn:'Connexion…',hostleft:'L\'hôte s\'est déconnecté.',nopeer:'Impossible de charger la connexion en ligne. Vérifie ton internet.',err:'Connexion impossible',full:'La salle est pleine ou déjà commencée.',share:'Partage ce code avec tes amis :',back:'Retour',l_left:'{0} s\'est déconnecté ; un bot prend sa place',online:'En ligne'},
+it:{local:'Partita locale',create:'Crea stanza online',join:'Unisciti a una stanza',code:'Codice stanza',myname:'Il tuo nome',wait:'In attesa dell\'host…',plist:'Giocatori',startg:'Avvia partita',conn:'Connessione…',hostleft:'L\'host si è disconnesso.',nopeer:'Impossibile caricare la connessione online. Controlla internet.',err:'Impossibile connettersi',full:'La stanza è piena o già iniziata.',share:'Condividi questo codice con gli amici:',back:'Indietro',l_left:'{0} si è disconnesso; un bot prende il suo posto',online:'Online'},
+pt:{local:'Partida local',create:'Criar sala online',join:'Entrar em sala',code:'Código da sala',myname:'Seu nome',wait:'Aguardando o anfitrião…',plist:'Jogadores',startg:'Iniciar partida',conn:'Conectando…',hostleft:'O anfitrião se desconectou.',nopeer:'Não foi possível carregar a conexão online. Verifique sua internet.',err:'Não foi possível conectar',full:'A sala está cheia ou já começou.',share:'Compartilhe este código com seus amigos:',back:'Voltar',l_left:'{0} desconectou; um bot assume o lugar',online:'Online'}
+};
+Object.keys(UI2).forEach(l=>Object.assign(UI[l],UI2[l]));
+const LOGT={dice:'🎲 {0}: {1}+{2}'};
+const NAMEUI={
+es:{nm1:'Tu nombre',nmloc:'Nombres de los jugadores (opcional)'},
+en:{nm1:'Your name',nmloc:'Player names (optional)'},
+fr:{nm1:'Ton nom',nmloc:'Noms des joueurs (facultatif)'},
+it:{nm1:'Il tuo nome',nmloc:'Nomi dei giocatori (facoltativo)'},
+pt:{nm1:'Seu nome',nmloc:'Nomes dos jogadores (opcional)'}};
+Object.keys(NAMEUI).forEach(l=>Object.assign(UI[l],NAMEUI[l]));
+const clean=s=>String(s||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,12);
+let HNAME='',GNAME='';
+function savedName(){try{return localStorage.getItem('ig_name')||'';}catch(e){return '';}}
+function getName(){const v=clean($('pn')&&$('pn').value);try{localStorage.setItem('ig_name',v);}catch(e){}return v;}
+function nameFor(i,ps){const used=[];let base=i===0?(HNAME||'J1'):(clean(conns[i-1]&&conns[i-1].pname)||'J'+(i+1));let n=base,k=2;
+ for(let j=0;j<i;j++)used.push(ps&&ps[j]?ps[j].name:'');while(used.includes(n))n=base+' '+(k++);return n;}
+const CARDS=[
+{m:40,tx:{es:'Presupuesto|Anotaste tus ingresos y gastos y descubriste dónde se iba tu dinero. Lo que se mide se puede mejorar.',en:'Budget|You tracked your income and spending and found where your money was going. What you measure, you can improve.',fr:'Budget|Tu as noté tes revenus et tes dépenses et trouvé où partait ton argent. Ce qui se mesure peut s\'améliorer.',it:'Budget|Hai annotato entrate e spese e scoperto dove finivano i soldi. Ciò che si misura si può migliorare.',pt:'Orçamento|Você anotou receitas e gastos e descobriu para onde ia o dinheiro. O que se mede pode melhorar.'}},
+{m:-90,fund:1,tx:{es:'Fondo de emergencia|Se rompe tu equipo de trabajo. Con 3 a 6 meses de gastos ahorrados (aquí: 400 fichas en caja), una emergencia no te arruina.',en:'Emergency fund|Your work equipment breaks. With 3 to 6 months of expenses saved (here: 400 chips in hand), an emergency will not ruin you.',fr:'Fonds d\'urgence|Ton matériel de travail tombe en panne. Avec 3 à 6 mois de dépenses épargnés (ici : 400 jetons en caisse), une urgence ne te ruine pas.',it:'Fondo di emergenza|Si rompe la tua attrezzatura da lavoro. Con 3-6 mesi di spese risparmiati (qui: 400 fiches in cassa), un\'emergenza non ti rovina.',pt:'Fundo de emergência|Seu equipamento de trabalho quebra. Com 3 a 6 meses de despesas guardados (aqui: 400 fichas em caixa), uma emergência não te arruína.'}},
+{m:30,tx:{es:'Págate primero|Separaste una parte de tu ingreso antes de gastar. Ahorrar primero crea el hábito.',en:'Pay yourself first|You set aside part of your income before spending. Saving first builds the habit.',fr:'Épargne d\'abord|Tu as mis de côté une part de ton revenu avant de dépenser. Épargner d\'abord crée l\'habitude.',it:'Prima risparmia|Hai messo da parte una parte del reddito prima di spendere. Risparmiare prima crea l\'abitudine.',pt:'Pague-se primeiro|Você separou parte da renda antes de gastar. Poupar primeiro cria o hábito.'}},
+{m:50,tx:{es:'Interés compuesto|Tus ahorros ganan intereses y luego intereses sobre intereses. El tiempo es tu mejor aliado.',en:'Compound interest|Your savings earn interest, then interest on that interest. Time is your best ally.',fr:'Intérêts composés|Ton épargne rapporte des intérêts, puis des intérêts sur ces intérêts. Le temps est ton meilleur allié.',it:'Interesse composto|I tuoi risparmi fruttano interessi, poi interessi sugli interessi. Il tempo è il tuo migliore alleato.',pt:'Juros compostos|Sua poupança rende juros e depois juros sobre juros. O tempo é seu melhor aliado.'}},
+{m:-40,tx:{es:'Inflación|Los precios suben y tu dinero parado compra menos. Invertir ayuda a proteger su valor.',en:'Inflation|Prices rise and idle money buys less. Investing helps protect its value.',fr:'Inflation|Les prix montent et l\'argent qui dort achète moins. Investir aide à préserver sa valeur.',it:'Inflazione|I prezzi salgono e il denaro fermo compra meno. Investire aiuta a proteggerne il valore.',pt:'Inflação|Os preços sobem e o dinheiro parado compra menos. Investir ajuda a proteger seu valor.'}},
+{m:-80,div:1,tx:{es:'Diversificación|Una crisis golpea una región. Si tienes propiedades en 3 o más continentes, el golpe se diluye.',en:'Diversification|A crisis hits one region. If you own properties on 3 or more continents, the blow is spread out.',fr:'Diversification|Une crise frappe une région. Si tu possèdes des biens sur 3 continents ou plus, le choc est dilué.',it:'Diversificazione|Una crisi colpisce una regione. Se possiedi proprietà in 3 o più continenti, il colpo si attenua.',pt:'Diversificação|Uma crise atinge uma região. Se você tem propriedades em 3 ou mais continentes, o impacto se dilui.'}},
+{m:-70,tx:{es:'Deuda cara|Compraste a crédito sin comparar y pagas intereses altos. Antes de endeudarte, calcula el costo total.',en:'Costly debt|You bought on credit without comparing and pay high interest. Before borrowing, calculate the total cost.',fr:'Dette coûteuse|Tu as acheté à crédit sans comparer et paies de gros intérêts. Avant d\'emprunter, calcule le coût total.',it:'Debito costoso|Hai comprato a credito senza confrontare e paghi interessi alti. Prima di indebitarti, calcola il costo totale.',pt:'Dívida cara|Você comprou a crédito sem comparar e paga juros altos. Antes de se endividar, calcule o custo total.'}},
+{m:-30,c:2,tx:{es:'Generosidad|Donaste a una causa de tu comunidad. Ayudar a otros fortalece la sociedad en la que haces negocios.',en:'Generosity|You donated to a cause in your community. Helping others strengthens the society where you do business.',fr:'Générosité|Tu as fait un don à une cause de ta communauté. Aider les autres renforce la société où tu fais des affaires.',it:'Generosità|Hai donato a una causa della tua comunità. Aiutare gli altri rafforza la società in cui fai affari.',pt:'Generosidade|Você doou para uma causa da sua comunidade. Ajudar os outros fortalece a sociedade onde você faz negócios.'}},
+{m:60,tx:{es:'Idea de negocio|Detectaste un barrio sin lavandería y abriste una. Los buenos negocios resuelven un problema real.',en:'Business idea|You spotted a neighborhood without a laundromat and opened one. Good businesses solve a real problem.',fr:'Idée d\'affaires|Tu as repéré un quartier sans laverie et tu en as ouvert une. Les bonnes entreprises résolvent un vrai problème.',it:'Idea di business|Hai notato un quartiere senza lavanderia e ne hai aperta una. I buoni affari risolvono un problema reale.',pt:'Ideia de negócio|Você viu um bairro sem lavanderia e abriu uma. Bons negócios resolvem um problema real.'}},
+{m:25,tx:{es:'Punto de equilibrio|Calculaste cuántas ventas cubren tus costos antes de abrir. Ese número te dice cuándo empiezas a ganar.',en:'Break-even point|You calculated how many sales cover your costs before opening. That number tells you when profit begins.',fr:'Seuil de rentabilité|Tu as calculé combien de ventes couvrent tes coûts avant d\'ouvrir. Ce chiffre dit quand le profit commence.',it:'Punto di pareggio|Hai calcolato quante vendite coprono i costi prima di aprire. Quel numero dice quando inizi a guadagnare.',pt:'Ponto de equilíbrio|Você calculou quantas vendas cobrem os custos antes de abrir. Esse número mostra quando o lucro começa.'}},
+{m:-40,c:1,tx:{es:'Impuestos al día|Pagaste tus impuestos a tiempo. Cumplir con la ley evita multas y ayuda a financiar servicios públicos.',en:'Taxes on time|You paid your taxes on time. Following the law avoids fines and helps fund public services.',fr:'Impôts à jour|Tu as payé tes impôts à temps. Respecter la loi évite les amendes et finance les services publics.',it:'Tasse in regola|Hai pagato le tasse in tempo. Rispettare la legge evita multe e aiuta a finanziare i servizi pubblici.',pt:'Impostos em dia|Você pagou seus impostos em dia. Cumprir a lei evita multas e ajuda a financiar serviços públicos.'}},
+{m:-30,c:1,tx:{es:'Salario justo|Pagaste un salario justo a tu equipo. Un equipo bien tratado rinde más y se queda más tiempo.',en:'Fair wages|You paid your team a fair wage. A well-treated team performs better and stays longer.',fr:'Salaire juste|Tu as versé un salaire juste à ton équipe. Une équipe bien traitée rend plus et reste plus longtemps.',it:'Salario giusto|Hai pagato un salario giusto al tuo team. Un team trattato bene rende di più e resta più a lungo.',pt:'Salário justo|Você pagou um salário justo à sua equipe. Uma equipe bem tratada rende mais e fica mais tempo.'}},
+{m:-20,c:1,tx:{es:'Visita cultural|Visitaste un museo con tu familia. Invertir en conocimiento y cultura te da ideas y mejores decisiones.',en:'Cultural visit|You visited a museum with your family. Investing in knowledge and culture gives you ideas and better decisions.',fr:'Visite culturelle|Tu as visité un musée en famille. Investir dans le savoir et la culture donne des idées et de meilleures décisions.',it:'Visita culturale|Hai visitato un museo con la famiglia. Investire in conoscenza e cultura dà idee e decisioni migliori.',pt:'Visita cultural|Você visitou um museu com a família. Investir em conhecimento e cultura gera ideias e melhores decisões.'}},
+{m:35,tx:{es:'Meta de ahorro|Pusiste un objetivo y una fecha para tu ahorro. Una meta concreta se cumple más que un deseo.',en:'Savings goal|You set a target and a date for your savings. A concrete goal is met more often than a wish.',fr:'Objectif d\'épargne|Tu as fixé un objectif et une date pour ton épargne. Un objectif concret se réalise plus qu\'un souhait.',it:'Obiettivo di risparmio|Hai fissato un obiettivo e una data per il risparmio. Un obiettivo concreto si raggiunge più di un desiderio.',pt:'Meta de poupança|Você definiu um objetivo e uma data para a poupança. Uma meta concreta se cumpre mais que um desejo.'}},
+{m:25,tx:{es:'Comparar precios|Pediste tres cotizaciones antes de comprar. Comparar es la forma más fácil de ganar dinero.',en:'Compare prices|You asked for three quotes before buying. Comparing is the easiest way to make money.',fr:'Comparer les prix|Tu as demandé trois devis avant d\'acheter. Comparer est le moyen le plus simple de gagner de l\'argent.',it:'Confronta i prezzi|Hai chiesto tre preventivi prima di comprare. Confrontare è il modo più facile di guadagnare.',pt:'Comparar preços|Você pediu três orçamentos antes de comprar. Comparar é a forma mais fácil de ganhar dinheiro.'}},
+{m:-45,tx:{es:'Compra impulsiva|Compraste algo que no necesitabas por una oferta. Distingue entre necesidad y deseo antes de pagar.',en:'Impulse buy|You bought something you did not need because of a sale. Tell needs from wants before you pay.',fr:'Achat impulsif|Tu as acheté un truc inutile à cause d\'une promo. Distingue besoin et envie avant de payer.',it:'Acquisto impulsivo|Hai comprato qualcosa di inutile per un\'offerta. Distingui bisogno e desiderio prima di pagare.',pt:'Compra por impulso|Você comprou algo desnecessário por causa de uma promoção. Diferencie necessidade de desejo antes de pagar.'}},
+{m:-25,ins:1,tx:{es:'Seguro|Pagaste una prima pequeña. Tu seguro cubrirá la próxima pérdida de una tarjeta.',en:'Insurance|You paid a small premium. Your insurance will cover the next loss from a card.',fr:'Assurance|Tu as payé une petite prime. Ton assurance couvrira la prochaine perte d\'une carte.',it:'Assicurazione|Hai pagato un piccolo premio. La tua assicurazione coprirà la prossima perdita da una carta.',pt:'Seguro|Você pagou um prêmio pequeno. Seu seguro cobrirá a próxima perda de uma carta.'}},
+{m:45,tx:{es:'Reinvertir|Reinvertiste las ganancias en tu negocio en lugar de gastarlas. El crecimiento nace de reinvertir.',en:'Reinvest|You reinvested profits in your business instead of spending them. Growth comes from reinvesting.',fr:'Réinvestir|Tu as réinvesti les bénéfices dans ton entreprise au lieu de les dépenser. La croissance vient du réinvestissement.',it:'Reinvestire|Hai reinvestito gli utili nella tua attività invece di spenderli. La crescita nasce dal reinvestire.',pt:'Reinvestir|Você reinvestiu os lucros no negócio em vez de gastá-los. O crescimento nasce do reinvestimento.'}},
+{m:30,tx:{es:'Negociar|Negociaste un mejor plazo con tu proveedor. Negociar con respeto crea relaciones de largo plazo.',en:'Negotiate|You negotiated better terms with your supplier. Respectful negotiation builds long-term relationships.',fr:'Négocier|Tu as négocié de meilleures conditions avec ton fournisseur. Négocier avec respect crée des relations durables.',it:'Negoziare|Hai negoziato condizioni migliori con il fornitore. Negoziare con rispetto crea relazioni a lungo termine.',pt:'Negociar|Você negociou melhores condições com o fornecedor. Negociar com respeito cria relações de longo prazo.'}},
+{m:40,c:1,tx:{es:'Educación continua|Dedicaste tiempo a aprender una nueva habilidad. Invertir en ti mismo da el mejor rendimiento.',en:'Keep learning|You spent time learning a new skill. Investing in yourself gives the best return.',fr:'Formation continue|Tu as consacré du temps à apprendre une nouvelle compétence. Investir en toi rapporte le plus.',it:'Formazione continua|Hai dedicato tempo a imparare una nuova competenza. Investire su te stesso rende di più.',pt:'Educação contínua|Você dedicou tempo a aprender uma nova habilidade. Investir em si mesmo dá o melhor retorno.'}}
+];
+const CCOL=['#8d6e63','#e53935','#fb8c00','#43a047','#1e88e5','#8e24aa'];
+const PCOL=['#ffeb3b','#f44336','#4caf50','#03a9f4'];
+const CITIES=[[1,'Marrakech',0],[3,'Nairobi',0],[6,'Bogotá',1],[8,'La Habana',1],[9,'Ciudad de México',1],[11,'Ciudad del Cabo',0],[12,'El Cairo',0],[13,'Auckland',2],[14,'Melbourne',2],[16,'Sídney',2],[18,'Buenos Aires',1],[19,'Mumbai',3],[21,'Seúl',3],[23,'Singapur',3],[24,'Lisboa',4],[26,'Madrid',4],[27,'Roma',4],[28,'París',4],[29,'Londres',4],[31,'Dubái',3],[32,'Tokio',3],[34,'Toronto',5],[37,'Los Ángeles',5],[39,'Nueva York',5]];
+const MUSEUMS=[[5,'British Museum',6440120],[15,'Louvre',9046000],[25,'The Met',5984091],[35,'Palace Museum',19000000]];
+const CARDT=[2,7,17,22,33,36];
+const tiles=[];
+for(let i=0;i<40;i++)tiles.push({t:'free',n:''});
+tiles[0]={t:'start'};tiles[10]={t:'rest'};tiles[20]={t:'free'};tiles[30]={t:'gorest'};
+tiles[4]={t:'tax',amt:100};tiles[38]={t:'tax',amt:150};
+CARDT.forEach(i=>tiles[i]={t:'card'});
+CITIES.forEach((c,k)=>{const price=Math.round((60+k*14)/10)*10;tiles[c[0]]={t:'city',n:c[1],c:c[2],price,rent:Math.max(8,Math.round(price/6))}});
+MUSEUMS.forEach(m=>{tiles[m[0]]={t:'museum',n:m[1],price:200,vis:m[2]}});
+const START_CASH=1500,SALARY=100,MAXR=30;
+let lang=(function(){try{return localStorage.getItem('ig_lang');}catch(e){return null;}})()||(navigator.language||'es').slice(0,2);
+if(!UI[lang])lang='es';
+let G=null;
+const $=id=>document.getElementById(id);
+const U=()=>UI[lang];
+function fmt(s,...a){return s.replace(/\{(\d)\}/g,(m,i)=>a[i]);}
+function pos(i){/* [fila,columna] en un tablero de 14 filas x 8 columnas */
+if(i<=7)return[13,7-i];if(i<=19)return[20-i,0];if(i<=27)return[0,i-20];return[i-27,7];}
+let ONLINE=false,HOST=false,conns=[],MYIDX=-1,resShown=false;
+const PFX='imperioglobal-';
+let popBlock=false;
+function modal(html,label,cb){const btn='<div class="btns" style="margin-top:12px"><button id="mok">'+(label||U().ok)+'</button></div>';
+ const cp=$('cpop');
+ if(cp&&$('board')){cp.innerHTML='<div class="pbox">'+html+btn+'</div>';cp.style.display='flex';popBlock=!!cb;
+  $('mok').onclick=()=>{cp.style.display='none';popBlock=false;cb&&cb();};return;}
+ const m=$('modal');$('mbox').innerHTML=html+btn;m.style.display='flex';$('mok').onclick=()=>{m.style.display='none';cb&&cb();};}
+function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;try{localStorage.setItem('ig_lang',lang);}catch(e){}document.documentElement.lang=lang;if(G)render();else if(!ROOM)showSetup();};}
+function leave(){resetNet();showSetup();}
+function showSetup(){document.body.classList.remove('playing');G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><div id="lnames"></div><br><br><button id="go" style="width:100%">'+U().start+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><label>'+U().nm1+'</label><input id="pn" maxlength="12" placeholder="J1" value="'+savedName()+'" style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:0"><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
+const drawLN=()=>{const old=[...document.querySelectorAll('.ln')].map(e=>e.value);const n=+$('nh').value;let s='<label>'+U().nmloc+'</label>';for(let i=0;i<n;i++)s+='<input class="ln" maxlength="12" placeholder="J'+(i+1)+'" value="'+clean(old[i])+'" style="width:100%;padding:8px;font-size:15px;border-radius:10px;border:0;margin-bottom:4px">';$('lnames').innerHTML=s;};
+$('nh').onchange=drawLN;drawLN();
+$('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;const names=[...document.querySelectorAll('.ln')].map(e=>clean(e.value));newGame(h,b,names);};
+$('mk').onclick=createRoom;$('jn').onclick=()=>{const c=($('cd').value||'').trim().toUpperCase();if(c.length>=4)joinRoom(c);};}
+function newGame(h,b,names){const ps=[];for(let i=0;i<h+b;i++)ps.push({name:i<h?((names&&names[i])||'J'+(i+1)):'Bot'+(i-h+1),cash:START_CASH,pos:0,cit:0,bot:i>=h,alive:true,skip:false,ins:false,col:PCOL[i]});
+G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;buildBoard();startTurn();}
+function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function lobby(code){document.body.classList.remove('playing');$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><h3>'+U().lobbyH+'</h3><div>'+U().share+'</div><div style="font-size:34px;letter-spacing:6px;font-weight:800;margin:10px 0">'+code+'</div><div id="lp"></div><br><button id="st" style="width:100%">'+U().start+'</button><br><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';
+ $('lv').onclick=leave;$('st').onclick=startOnline;lobbyUpdate(code);}
+function onHostData(c,d){if(!d)return;if(d.t==='hello'){c.pname=clean(d.name);lobbyUpdate();return;}if(!G||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==G.cur)return;doAct(d.a);}
+function waitScreen(you,names){document.body.classList.remove('playing');$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().waitHost+'</div><br><div>'+(names?names.map((x,k)=>(k===you?'<b>👤 '+clean(x)+'</b>':'👤 '+clean(x))).join('<br>'):'')+'</div><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';$('lv').onclick=leave;}
+function doAct(a){if(a==='roll')roll();else if(a==='buy')buy();else if(a==='skip')skipBuy();else if(a==='end')endTurn();}
+function myTurn(){if(!G||G.over)return false;if(ONLINE)return G.cur===MYIDX&&!cur().bot;return !cur().bot;}
+/* ===== JUEGO EN LINEA (Firebase Firestore) ===== */
+let ROOM=null,MYUID=null,unsubs=[],lastCard=null,cardN=0,pendCard=null,flushT=null,hbT=null,hbChanged=0,pstate={};
+const HB=15000,STALE=50000;
+const fbOK=()=>typeof FB!=='undefined'&&FB&&FB.ready;
+const rref=()=>FB.doc(FB.db,'rooms',ROOM);
+const exp=()=>new Date(Date.now()+864e5);
+async function fbAuth(){const a=FB.auth;if(a.currentUser)return a.currentUser.uid;const c=await FB.signInAnonymously(a);return c.user.uid;}
+function resetNet(){
+ unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];
+ if(hbT){clearInterval(hbT);hbT=null;}
+ if(flushT){clearTimeout(flushT);flushT=null;}
+ const r=ROOM,wasHost=HOST,wasOnline=ONLINE,uid=MYUID;
+ try{if(fbOK()&&r){
+  if(wasHost)FB.updateDoc(FB.doc(FB.db,'rooms',r),{status:'closed'}).catch(()=>{});
+  else if(wasOnline&&uid)FB.deleteDoc(FB.doc(FB.db,'rooms',r,'players',uid)).catch(()=>{});}}catch(e){}
+ ROOM=null;conns=[];ONLINE=false;HOST=false;MYIDX=-1;resShown=false;G=null;lastCard=null;cardN=0;pendCard=null;pstate={};hbChanged=0;}
+async function createRoom(){
+ if(!fbOK()){modal(U().errLib);return;}
+ if($('pn'))HNAME=getName();
+ resetNet();
+ try{
+  MYUID=await fbAuth();
+  let code='',ok=false;
+  for(let k=0;k<6&&!ok;k++){code=genCode();const s=await FB.getDoc(FB.doc(FB.db,'rooms',code));if(!s.exists())ok=true;}
+  if(!ok)throw new Error('code');
+  ROOM=code;
+  await FB.setDoc(rref(),{host:MYUID,status:'lobby',roster:[{uid:MYUID,name:HNAME||'J1'}],state:'',card:null,hb:Date.now(),created:Date.now(),expireAt:exp()});
+  HOST=true;ONLINE=true;MYIDX=0;
+  watchGuests();watchActs();startHostHb();
+  lobby(code);
+ }catch(e){console.warn(e);ROOM=null;modal(U().errConn,null,leave);}
+}
+function watchGuests(){
+ unsubs.push(FB.onSnapshot(FB.collection(FB.db,'rooms',ROOM,'players'),snap=>{
+  const arr=[],now=Date.now(),ids={};
+  snap.forEach(d=>{if(d.id===MYUID)return;const v=d.data()||{};ids[d.id]=1;const o=pstate[d.id];if(!o||o.v!==v.seen)pstate[d.id]={v:v.seen,t:now};
+   arr.push({peer:d.id,pname:clean(v.name),joined:v.joined||0});});
+  Object.keys(pstate).forEach(k=>{if(!ids[k])delete pstate[k];});
+  arr.sort((a,b)=>a.joined-b.joined);
+  if(!G){conns=arr.slice(0,3);lobbyUpdate();}
+  else checkGuests();
+ },e=>console.warn(e)));}
+function watchActs(){
+ unsubs.push(FB.onSnapshot(FB.collection(FB.db,'rooms',ROOM,'acts'),snap=>{
+  snap.docChanges().forEach(ch=>{if(ch.type!=='added')return;const d=ch.doc.data();
+   FB.deleteDoc(ch.doc.ref).catch(()=>{});
+   if(!G||!d||d.uid===MYUID)return;
+   onHostData({peer:d.uid},{t:'act',a:d.a});});
+ },e=>console.warn(e)));}
+function startHostHb(){
+ const beat=()=>{if(ROOM&&HOST)FB.updateDoc(rref(),{hb:Date.now()}).catch(()=>{});};
+ hbT=setInterval(()=>{beat();checkGuests();},HB);}
+function checkGuests(){
+ if(!G||G.over||!HOST)return;const now=Date.now();
+ G.ps.forEach((p,i)=>{if(i===0)return;const o=pstate[p.pid];const stale=!o||now-o.t>STALE;
+  if(stale){if(!p.bot)onHostClose({peer:p.pid});}
+  else if(p.dc){p.dc=false;p.bot=false;render();}});}
+function lobbyUpdate(){if(!$('lp'))return;const n=1+conns.length;
+ const nms=[HNAME||'J1'].concat(conns.map((x,k)=>clean(x.pname)||'J'+(k+2)));
+ $('lp').innerHTML=U().pcount+': '+n+'/4<br>'+nms.map(x=>'👤 '+x).join('<br>');$('st').disabled=n<2;
+ if(ROOM&&HOST&&!G)FB.updateDoc(rref(),{roster:[{uid:MYUID,name:HNAME||'J1'}].concat(conns.map((x,k)=>({uid:x.peer,name:clean(x.pname)||'J'+(k+2)})))}).catch(()=>{});}
+function startOnline(){
+ if(!HOST||!ROOM||conns.length<1)return;const ps=[];const n=1+conns.length;
+ for(let i=0;i<n;i++)ps.push({name:nameFor(i,ps),pid:i===0?'host':conns[i-1].peer,cash:START_CASH,pos:0,cit:0,bot:false,alive:true,skip:false,ins:false,col:PCOL[i]});
+ G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;
+ const roster=[{uid:MYUID,name:ps[0].name}].concat(conns.map((x,k)=>({uid:x.peer,name:ps[k+1].name})));
+ FB.updateDoc(rref(),{status:'playing',roster:roster}).catch(()=>{});
+ buildBoard();startTurn();}
+function onHostClose(c){
+ const i=G?G.ps.findIndex(p=>p.pid===c.peer):-1;if(i<0)return;
+ const p=G.ps[i];if(p.bot)return;p.bot=true;p.dc=true;log('l_dc',p.name);
+ if(G.cur===i&&p.alive&&!G.over){const ph=G.phase;setTimeout(()=>{if(!G||G.cur!==i||!G.ps[i].bot)return;if(ph==='roll')roll();else if(ph==='buy')skipBuy();else if(ph==='end')endTurn();},400);}
+ render();}
+async function joinRoom(code){
+ if(!fbOK()){modal(U().errLib);return;}
+ GNAME=getName();resetNet();
+ try{
+  MYUID=await fbAuth();ROOM=code;
+  const s=await FB.getDoc(rref());
+  if(!s.exists())throw new Error('noroom');
+  const r=s.data(),roster=r.roster||[],inRoster=roster.some(x=>x.uid===MYUID);
+  if(r.status==='closed')throw new Error('closed');
+  if(!inRoster&&(r.status!=='lobby'||roster.length>=4)){ROOM=null;modal(U().full,null,leave);return;}
+  await FB.setDoc(FB.doc(FB.db,'rooms',ROOM,'players',MYUID),{name:GNAME||'J?',joined:Date.now(),seen:Date.now(),expireAt:exp()});
+  ONLINE=true;HOST=false;hbChanged=Date.now();
+  waitScreen(0);
+  watchRoom();startGuestHb();
+ }catch(e){console.warn(e);ROOM=null;modal(U().errConn,null,leave);}
+}
+let lastHbVal=null;
+function watchRoom(){
+ lastHbVal=null;
+ unsubs.push(FB.onSnapshot(rref(),snap=>{
+  if(!snap.exists()){if(ONLINE){ONLINE=false;modal(U().hostleft,null,leave);}return;}
+  const r=snap.data();
+  if(r.hb!==lastHbVal){lastHbVal=r.hb;hbChanged=Date.now();}
+  if(r.status==='closed'){if(ONLINE){ONLINE=false;modal(U().hostleft,null,leave);}return;}
+  const roster=r.roster||[],idx=roster.findIndex(x=>x.uid===MYUID);
+  if(lastCard===null)lastCard=r.card?r.card.n:0;
+  if(r.status==='lobby'){if(idx>=0){MYIDX=idx;waitScreen(idx,roster.map(x=>x.name));}return;}
+  if(idx<0){ONLINE=false;modal(U().full,null,leave);return;}
+  MYIDX=idx;
+  if(!r.state)return;
+  let st=null;try{st=JSON.parse(r.state);}catch(e){return;}
+  const first=!G;G=st;if(first)buildBoard();render();
+  if(r.card&&r.card.n>lastCard){lastCard=r.card.n;showCard(r.card.ev);}
+  if(G.over&&!resShown){resShown=true;results();}
+ },e=>console.warn(e)));}
+function startGuestHb(){
+ const beat=()=>{if(ROOM&&ONLINE&&!HOST&&MYUID)FB.updateDoc(FB.doc(FB.db,'rooms',ROOM,'players',MYUID),{seen:Date.now()}).catch(()=>{});};
+ hbT=setInterval(()=>{beat();checkHost();},HB);}
+function checkHost(){
+ if(!ONLINE||HOST||!ROOM||!hbChanged)return;
+ if(Date.now()-hbChanged>STALE+15000){ONLINE=false;hbChanged=0;modal(U().hostleft,null,leave);}}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState!=='visible'||!ROOM||!ONLINE||!fbOK())return;
+ if(HOST)FB.updateDoc(rref(),{hb:Date.now()}).catch(()=>{});
+ else{hbChanged=Date.now();FB.updateDoc(FB.doc(FB.db,'rooms',ROOM,'players',MYUID),{seen:Date.now()}).catch(()=>{});}});
+function broadcast(){if(!(ONLINE&&HOST)||!G||!ROOM)return;if(flushT)return;flushT=setTimeout(flush,150);}
+function flush(){flushT=null;if(!G||!ROOM||!HOST)return;
+ const up={state:JSON.stringify(G)};
+ if(pendCard){cardN++;up.card={n:cardN,ev:pendCard};pendCard=null;}
+ FB.updateDoc(rref(),up).catch(e=>console.warn(e));}
+function broadcastRaw(m){if(!(ONLINE&&HOST))return;pendCard=m;broadcast();}
+function act(a){
+ if(ONLINE&&!HOST){if(!ROOM||!fbOK())return;
+  FB.addDoc(FB.collection(FB.db,'rooms',ROOM,'acts'),{uid:MYUID,a:a,expireAt:exp()}).catch(e=>console.warn(e));return;}
+ doAct(a);}
+function buildBoard(){document.body.classList.add('playing');popBlock=false;let h='<h1>🌍 Imperio Global</h1><div id="board">';
+tiles.forEach((t,i)=>{const[r,c]=pos(i);let ic='',nm='',pr='',bar='';
+if(t.t==='city'){bar='<div class="bar" style="background:'+CCOL[t.c]+'"></div>';nm=t.n;pr=t.price;}
+else if(t.t==='museum'){ic='🏛️';nm=t.n;pr=t.price;}
+else if(t.t==='start'){ic='🏁';}else if(t.t==='rest'){ic='🛌';}
+else if(t.t==='free'){ic='💰';}else if(t.t==='gorest'){ic='👉';}
+else if(t.t==='tax'){ic='🧾';pr=t.amt;}else if(t.t==='card'){ic='🎓';}
+h+='<div class="tile k-'+t.t+'" id="t'+i+'" style="grid-row:'+(r+1)+';grid-column:'+(c+1)+'" data-i="'+i+'">'+bar+(ic?'<div class="ic">'+ic+'</div>':'')+'<div class="nm'+((t.n||'').length>9?' long':'')+'">'+(t.n||'')+'</div><div class="pr">'+pr+'</div><div class="tk" id="k'+i+'"></div></div>';});
+h+='<div id="center"></div><div id="cpop"></div></div>';$('app').innerHTML=h;
+document.querySelectorAll('.tile').forEach(e=>e.onclick=()=>tileInfo(+e.dataset.i));}
+function tileName(i){const t=tiles[i];if(t.n)return t.n;const m={start:'tStart',rest:'tRest',free:'tFree',gorest:'tGo',tax:'tTax',card:'tCard'};return U()[m[t.t]];}
+function rentOf(i){const t=tiles[i],o=G.owners[i];if(o===undefined)return 0;
+if(t.t==='museum'){const n=MUSEUMS.filter(m=>G.owners[m[0]]===o).length;return 25*Math.pow(2,n-1);}
+const all=CITIES.filter(c=>c[2]===t.c).every(c=>G.owners[c[0]]===o);return t.rent*(all?2:1);}
+function net(p){const idx=G.ps.indexOf(p);let s=p.cash;for(const k in G.owners)if(G.owners[k]===idx)s+=tiles[k].price;return s;}
+function tileInfo(i){if(popBlock)return;const t=tiles[i];let h='<h3>'+tileName(i)+'</h3>';
+if(t.t==='city'){h+='<div>'+U().c[t.c]+'</div><div>'+U().price+': '+t.price+'</div><div>'+U().rent+': '+t.rent+'</div>';}
+if(t.t==='museum'){h+='<div>'+U().price+': '+t.price+'</div><div>'+U().rent+': 25 / 50 / 100 / 200</div><div>'+U().visitors+': '+t.vis.toLocaleString(lang)+'</div>';}
+if(t.t==='tax')h+='<div>'+t.amt+'</div>';
+if(G&&(t.t==='city'||t.t==='museum')){const o=G.owners[i];h+='<div>'+U().owner+': '+(o===undefined?U().bank:G.ps[o].name)+'</div>';}
+modal(h,U().ok);}
+function log(k,...a){G.log.unshift({k:k,a:a});if(G.log.length>30)G.log.pop();}
+function logText(e){return e.k?fmt(U()[e.k],...e.a):e.a[0];}
+function cur(){return G.ps[G.cur];}
+function startTurn(){const p=cur();if(!p.alive){return nextTurn();}
+if(p.skip){p.skip=false;log('l_rest',p.name);return nextTurn();}
+G.phase='roll';render();if(p.bot)setTimeout(roll,700);}
+function nextTurn(){if(G.over)return;let n=0;do{G.cur=(G.cur+1)%G.ps.length;if(G.cur===0)G.round++;n++;}while(!G.ps[G.cur].alive&&n<10);if(G.round>MAXR){G.over=true;return results();}startTurn();}
+function roll(){if(G.phase!=='roll'||G.over)return;const p=cur();const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+log(null,'🎲 '+p.name+': '+a+'+'+b);const old=p.pos;p.pos=(p.pos+a+b)%40;
+if(old+a+b>=40){p.cash+=SALARY;log('l_start',p.name,SALARY);}
+land();}
+function pay(p,amt,to){const paid=Math.min(Math.max(p.cash,0),amt);p.cash-=amt;if(to)to.cash+=paid;
+if(p.cash<0){p.alive=false;p.cash=0;const idx=G.ps.indexOf(p);for(const k in G.owners)if(G.owners[k]===idx)delete G.owners[k];log('l_bank',p.name);checkWin();}}
+function checkWin(){const al=G.ps.filter(x=>x.alive);if(al.length===1){G.over=true;log('l_win',al[0].name);render();setTimeout(results,300);}}
+function land(){const p=cur(),i=p.pos,t=tiles[i],idx=G.cur;
+if(t.t==='city'||t.t==='museum'){const o=G.owners[i];
+ if(o===undefined){if(p.cash>=t.price){G.phase='buy';render();if(p.bot)setTimeout(()=>{(p.cash>=t.price+150)?buy():skipBuy();},700);return;}
+  log('l_nobuy',p.name,tileName(i));}
+ else if(o!==idx){const r=rentOf(i);log('l_rent',p.name,G.ps[o].name,r);pay(p,r,G.ps[o]);}}
+else if(t.t==='tax'){log('l_tax',p.name,t.amt);pay(p,t.amt,null);}
+else if(t.t==='free'){p.cash+=25;log('l_free',p.name,25);}
+else if(t.t==='gorest'){p.pos=10;p.skip=true;log('l_gorest',p.name);}
+else if(t.t==='card'){drawCard();return;}
+if(G.over)return;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);}
+function buy(){const p=cur(),i=p.pos,t=tiles[i];if(G.phase!=='buy')return;p.cash-=t.price;G.owners[i]=G.cur;log('l_buy',p.name,tileName(i),t.price);G.phase='end';render();if(p.bot)setTimeout(endTurn,500);}
+function skipBuy(){if(G.phase!=='buy')return;G.phase='end';render();if(cur().bot)setTimeout(endTurn,500);}
+function endTurn(){if(G.phase!=='end'||G.over)return;nextTurn();}
+function cardHtml(ev){const c=CARDS[ev.i];const[title,text]=c.tx[lang].split('|');
+ const eff=(ev.m?'<span class="'+(ev.m>0?'pos':'neg')+'">'+(ev.m>0?'+':'')+ev.m+' '+U().cash+'</span>':'')+(ev.c?' <span class="pos">+'+ev.c+' '+U().cit+'</span>':'');
+ return '<small>'+U().edu+(ev.p?' · '+ev.p:'')+'</small><h3>🎓 '+title+'</h3><div>'+text+'</div><div class="eff">'+eff+'</div>'+(ev.n?'<div class="pos">'+U().waived+'</div>':'');}
+function showCard(ev){modal(cardHtml(ev),U().ok);}
+function drawCard(){const p=cur(),idx=Math.floor(Math.random()*CARDS.length),c=CARDS[idx];
+log('l_card',p.name);let m=c.m||0,note=false;
+if(c.fund&&p.cash>=400){m=0;note=true;}
+if(c.div){const pi=G.ps.indexOf(p);const cs=new Set();for(const k in G.owners)if(G.owners[k]===pi&&tiles[k].t==='city')cs.add(tiles[k].c);if(cs.size>=3){m=0;note=true;}}
+if(m<0&&p.ins&&!c.ins){m=0;p.ins=false;note=true;}
+if(c.ins)p.ins=true;
+const cit=c.c||0;
+const fin=()=>{if(m>=0)p.cash+=m;else pay(p,-m,null);p.cit+=cit;if(G.over)return;G.phase='end';render();if(p.bot)setTimeout(endTurn,700);};
+const ev={t:'card',i:idx,m:m,c:cit,n:note,p:p.name};
+if(ONLINE){fin();broadcastRaw(ev);showCard(ev);return;}
+if(p.bot){fin();return;}
+modal(cardHtml(ev),U().ok,fin);}
+function results(){const rows=G.ps.map((p,i)=>({p,n:p.alive?net(p):0})).sort((a,b)=>b.n-a.n);
+let h='<h3>🏆 '+U().results+'</h3><div><b>'+U().winner+': '+rows[0].p.name+'</b></div><br>';
+rows.forEach(r=>{h+='<div>'+r.p.name+' — '+U().net+': '+r.n+' · '+U().cit+': '+r.p.cit+'</div>';});
+G.over=true;if(ONLINE&&HOST)broadcast();modal(h,U().newgame,leave);}
+function render(){if(!G)return;const p=cur();
+tiles.forEach((t,i)=>{const e=$('t'+i);if(!e)return;e.classList.toggle('here',i===p.pos&&!G.over);const nm=e.querySelector('.nm');if(!t.n)nm.textContent=tileName(i);
+ const o=G.owners[i];e.style.boxShadow=o!==undefined?'inset 0 -5px 0 '+G.ps[o].col+', inset 0 0 0 2px '+G.ps[o].col:'none';
+ $('k'+i).innerHTML=G.ps.map(q=>q.alive&&q.pos===i?'<i style="background:'+q.col+'"></i>':'').join('');});
+let h='';G.ps.forEach((q,i)=>{h+='<div class="pl'+(i===G.cur?' cur':'')+(q.alive?'':' dead')+'"><span class="dot" style="background:'+q.col+'"></span><span>'+q.name+(q.bot?' 🤖':'')+(ONLINE&&i===MYIDX?' ◀':'')+'</span><span>💵'+q.cash+'</span><span>⭐'+q.cit+'</span></div>';});
+h+='<div class="turnline"><b>'+U().turn+' '+p.name+'</b> · '+G.round+'/'+MAXR+'</div><div id="stage">';
+if(myTurn()){
+ if(G.phase==='roll')h+='<button class="bigbtn" id="b1">🎲 '+U().roll+'</button>';
+ if(G.phase==='buy'){const t=tiles[p.pos];
+  h+='<div class="dcard"><h3>'+tileName(p.pos)+'</h3>'+(t.t==='city'?'<div>'+U().c[t.c]+'</div>':'')+'<div>'+U().price+': <b>'+t.price+'</b></div><div>'+U().rent+': '+(t.t==='museum'?'25 / 50 / 100 / 200':t.rent)+'</div></div><div class="btns col"><button id="b2">'+fmt(U().buyq,tileName(p.pos),t.price)+'</button><button class="sec" id="b3">'+U().skip+'</button></div>';}
+ if(G.phase==='end')h+='<button class="bigbtn" id="b4">'+U().end+'</button>';}
+h+='</div><div id="log">'+G.log.slice(0,5).map(x=>'<div>'+logText(x)+'</div>').join('')+'</div>';
+if(!G.over&&(!ONLINE||HOST))h+='<button class="sec" id="b5" style="padding:6px;font-size:12px">'+U().finish+'</button>';
+$('center').innerHTML=h;
+const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);
+broadcast();}
+setupLang();showSetup();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
