@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d47a1">
+<meta name="theme-color" content="#0b1f3a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Imperio Global</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b1f3a;color:#fff;display:flex;justify-content:center}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--map,none) center 70%/130% no-repeat fixed,#0b1f3a;color:#fff;display:flex;justify-content:center}
 #app{width:100%;max-width:600px;padding:6px}
 h1{font-size:20px;margin:6px 0;text-align:center}
 .setup{background:#12305a;border-radius:14px;padding:16px;margin-top:20px}
@@ -44,7 +46,7 @@ body.playing h1,body.playing #lang{display:none}
 .tile.k-gorest{background:#fde4e4}.tile.k-tax{background:#ffe9d2}.tile.k-card{background:#e1effc}.tile.k-museum{background:#efe2f5}
 .tile.here{outline:3px solid #ffb300;outline-offset:-3px;z-index:2}
 #center,#cpop{grid-row:2/14;grid-column:2/8;min-width:0;min-height:0}
-#center{background:radial-gradient(circle at 50% 25%,#1b4a86,#0e2748 70%);padding:8px;display:flex;flex-direction:column;gap:8px;overflow:hidden;font-size:clamp(11px,3.6vmin,16px)}
+#center{background:var(--map,none) center/92% no-repeat,radial-gradient(circle at 50% 25%,#1b4a86,#0e2748 70%);padding:8px;display:flex;flex-direction:column;gap:8px;overflow:hidden;font-size:clamp(11px,3.6vmin,16px)}
 .pl{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;padding:5px 7px;border-radius:9px;background:#0b224499}
 .pl.cur{background:#2a5fa8;box-shadow:0 0 0 2px #ffb300}
 .pl.dead{opacity:.35;text-decoration:line-through}
@@ -83,9 +85,50 @@ button.bigbtn{padding:18px 8px;font-size:clamp(18px,5.4vmin,24px);border-radius:
  .dcard{padding:6px}
  .btns button{padding:8px 6px}
 }
+:root{--map:var(--mapD)}
+body.light{--map:var(--mapL);background:var(--map,none) center 70%/130% no-repeat fixed,#e8f1fb;color:#0b1f3a}
+body.light.playing{background:#dbe7f6}
+body.light .home .card,body.light .setup{background:#fff;color:#0b1f3a;box-shadow:0 6px 18px #0b1f3a22}
+body.light #center{background:var(--map,none) center/92% no-repeat,radial-gradient(circle at 50% 25%,#ffffff,#cfe3fb 75%);color:#0b1f3a}
+body.light .pl{background:#ffffffb0}body.light .pl.cur{background:#bbdefb;box-shadow:0 0 0 2px #ffb300}
+body.light #log{border-top-color:#9db8dd}
+body.light #board{background:#9fb6d3}
+body.light .ttl{background:linear-gradient(180deg,#0d47a1,#1976d2);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.light .err{color:#c62828}
+.home{text-align:center;padding-top:14px}
+.home .lg{display:block;margin:0 auto}
+.lg{animation:flt 4s ease-in-out infinite}
+.lg .m1,.lg .m2{transform-box:fill-box;transform-origin:center;animation:mer 6s linear infinite}
+.lg .m2{animation-delay:-3s}
+@keyframes mer{0%{transform:scaleX(1)}50%{transform:scaleX(.05)}100%{transform:scaleX(1)}}
+@keyframes flt{50%{transform:translateY(-5px)}}
+.ttl{font-size:32px;font-weight:900;letter-spacing:.5px;margin:6px 0 2px;background:linear-gradient(180deg,#fff,#ffd54f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{opacity:.85;margin-bottom:14px;font-size:14px}
+.home .card{background:#12305a;border-radius:16px;padding:16px;text-align:left;box-shadow:0 6px 18px #0006}
+.home .card label{display:block;margin:0 0 6px;font-size:13px;opacity:.85}
+input.bad{outline:3px solid #ef5350}
+.err{color:#ff8a80;font-size:13px;min-height:16px;margin-bottom:6px}
+button.big{width:100%;padding:15px;font-size:18px;border-radius:14px;margin-top:10px}
+button.cont{background:#43a047;color:#fff}
+.jbox{display:flex;gap:8px;margin-top:10px}.jbox input{margin:0;flex:1}.jbox button{flex:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+button.t{flex:1 1 40%;padding:10px 6px;font-size:14px}
+.ttl2{text-align:center;margin:20px 0 10px}
+.rk{margin:8px 0}.rr{display:grid;gap:2px;padding:6px 0;border-bottom:1px solid #0002;font-size:14px}
+.lrn{margin-top:8px;font-size:13px}
+.cat{font-weight:700;color:#0d47a1}
+.rx{display:flex;gap:4px;order:4}.rx button{flex:1;padding:4px 0;font-size:18px}
+.tile.k-city{background:color-mix(in srgb,var(--cc,#ccc) 14%,#f5f1e6)}
+#toast{grid-row:2/14;grid-column:2/8;display:flex;align-items:flex-start;justify-content:center;pointer-events:none;z-index:6;padding-top:12px;opacity:0;transition:opacity .25s;font-size:clamp(18px,5vmin,28px);font-weight:800;color:#fff;text-shadow:0 2px 8px #000}
+#toast.show{opacity:1}
+#splash{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#1b4a86,#06142b);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s;color:#fff}
+#splash.hide{opacity:0;pointer-events:none}
+#splash b{font-size:28px;margin-top:8px}
+@media (orientation:landscape){#toast{grid-row:2/8;grid-column:2/14}}
 </style>
 </head>
 <body>
+<div id="splash"></div>
 <select id="lang"></select>
 <div id="app"></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
@@ -160,6 +203,39 @@ it:{back:"Indietro",exitq:"Tornare al menu principale? La partita in corso verr�
 pt:{back:"Voltar",exitq:"Voltar ao menu principal? A partida atual será encerrada.",exitHost:"Você é o anfitrião: a sala será fechada para todos.",stay:"Continuar jogando",exitgo:"Voltar ao menu"}
 };
 Object.keys(UI3).forEach(l=>Object.assign(UI[l],UI3[l]));
+const UI4={
+es:{playBots:"Jugar con bots",joinCode:"Unirme con código",cont:"Continuar partida",how:"Cómo jugar",stats:"Estadísticas",sound:"Sonido",theme:"Tema",needName:"Escribe tu nombre para continuar",
+howText:"<h3>❓ Cómo jugar</h3><div>🎲 Tira los dados y avanza por el tablero.<br>🏙️ Compra ciudades y museos; cuando otro jugador caiga en una, te paga alquiler.<br>🌍 Tener todas las ciudades de un continente duplica el alquiler.<br>🎓 Las tarjetas educativas enseñan finanzas y dan o quitan fichas.<br>🏆 Gana quien tenga más patrimonio (fichas + propiedades) al terminar las rondas o al quedar solo.<br><small>Fichas virtuales sin valor real.</small></div>",
+stG:"Partidas",stW:"Victorias",stS:"Racha actual",stB:"mejor",stBest:"Mejor patrimonio",ach:"Logros",a1:"Primera victoria",a2:"Racha de 3 victorias",a3:"Coleccionista: 10 propiedades en una partida",a4:"Estudioso: 20 tarjetas aprendidas",
+learned:"Aprendiste",quiz:"Minicuestionario",qq:"¿Qué concepto describe esto?",qscore:"Acertaste {0} de {1}",next:"Siguiente",
+waBtn:"Compartir por WhatsApp",waText:"¡Únete a mi partida de Imperio Global! Código de sala: {0}\n{1}",l_back:"{0} volvió a la partida",fullset:"con todo el continente",rentNow:"Alquiler actual",
+cat:{save:"💰 Ahorro",infl:"📈 Inflación",comp:"🌱 Interés compuesto",debt:"💳 Deuda"},exitSaved:"¿Volver al menú principal? Tu partida se guardará para continuarla."},
+en:{playBots:"Play with bots",joinCode:"Join with a code",cont:"Continue game",how:"How to play",stats:"Statistics",sound:"Sound",theme:"Theme",needName:"Enter your name to continue",
+howText:"<h3>❓ How to play</h3><div>🎲 Roll the dice and move around the board.<br>🏙️ Buy cities and museums; when another player lands on one, they pay you rent.<br>🌍 Owning every city of a continent doubles the rent.<br>🎓 Education cards teach finance and give or take chips.<br>🏆 The player with the most net worth (chips + properties) wins when the rounds end or when only one is left.<br><small>Virtual chips with no real value.</small></div>",
+stG:"Games",stW:"Wins",stS:"Current streak",stB:"best",stBest:"Best net worth",ach:"Achievements",a1:"First win",a2:"3-win streak",a3:"Collector: 10 properties in one game",a4:"Scholar: 20 cards learned",
+learned:"You learned",quiz:"Mini quiz",qq:"Which concept describes this?",qscore:"You got {0} of {1}",next:"Next",
+waBtn:"Share on WhatsApp",waText:"Join my Imperio Global game! Room code: {0}\n{1}",l_back:"{0} is back in the game",fullset:"with the whole continent",rentNow:"Current rent",
+cat:{save:"💰 Saving",infl:"📈 Inflation",comp:"🌱 Compound interest",debt:"💳 Debt"},exitSaved:"Return to the main menu? Your game will be saved so you can continue."},
+fr:{playBots:"Jouer contre des bots",joinCode:"Rejoindre avec un code",cont:"Continuer la partie",how:"Comment jouer",stats:"Statistiques",sound:"Son",theme:"Thème",needName:"Écris ton nom pour continuer",
+howText:"<h3>❓ Comment jouer</h3><div>🎲 Lance les dés et avance sur le plateau.<br>🏙️ Achète des villes et des musées ; quand un autre joueur y tombe, il te paie un loyer.<br>🌍 Posséder toutes les villes d'un continent double le loyer.<br>🎓 Les cartes éducatives enseignent la finance et donnent ou retirent des jetons.<br>🏆 Gagne celui qui a le plus de patrimoine (jetons + propriétés) à la fin des tours ou s'il reste seul.<br><small>Jetons virtuels sans valeur réelle.</small></div>",
+stG:"Parties",stW:"Victoires",stS:"Série actuelle",stB:"meilleure",stBest:"Meilleur patrimoine",ach:"Succès",a1:"Première victoire",a2:"Série de 3 victoires",a3:"Collectionneur : 10 propriétés en une partie",a4:"Studieux : 20 cartes apprises",
+learned:"Tu as appris",quiz:"Mini-quiz",qq:"Quel concept décrit ceci ?",qscore:"Bonnes réponses : {0} sur {1}",next:"Suivant",
+waBtn:"Partager par WhatsApp",waText:"Rejoins ma partie d'Imperio Global ! Code du salon : {0}\n{1}",l_back:"{0} est de retour dans la partie",fullset:"avec tout le continent",rentNow:"Loyer actuel",
+cat:{save:"💰 Épargne",infl:"📈 Inflation",comp:"🌱 Intérêts composés",debt:"💳 Dette"},exitSaved:"Revenir au menu principal ? Ta partie sera sauvegardée pour la reprendre."},
+it:{playBots:"Gioca contro i bot",joinCode:"Unisciti con un codice",cont:"Continua la partita",how:"Come si gioca",stats:"Statistiche",sound:"Suono",theme:"Tema",needName:"Scrivi il tuo nome per continuare",
+howText:"<h3>❓ Come si gioca</h3><div>🎲 Tira i dadi e avanza sul tabellone.<br>🏙️ Compra città e musei; quando un altro giocatore ci finisce sopra, ti paga l'affitto.<br>🌍 Possedere tutte le città di un continente raddoppia l'affitto.<br>🎓 Le carte educative insegnano la finanza e danno o tolgono gettoni.<br>🏆 Vince chi ha più patrimonio (gettoni + proprietà) alla fine dei turni o se resta solo.<br><small>Gettoni virtuali senza valore reale.</small></div>",
+stG:"Partite",stW:"Vittorie",stS:"Serie attuale",stB:"migliore",stBest:"Miglior patrimonio",ach:"Traguardi",a1:"Prima vittoria",a2:"Serie di 3 vittorie",a3:"Collezionista: 10 proprietà in una partita",a4:"Studioso: 20 carte imparate",
+learned:"Hai imparato",quiz:"Mini-quiz",qq:"Quale concetto descrive questo?",qscore:"Risposte corrette: {0} su {1}",next:"Avanti",
+waBtn:"Condividi su WhatsApp",waText:"Unisciti alla mia partita di Imperio Global! Codice stanza: {0}\n{1}",l_back:"{0} è tornato in partita",fullset:"con tutto il continente",rentNow:"Affitto attuale",
+cat:{save:"💰 Risparmio",infl:"📈 Inflazione",comp:"🌱 Interesse composto",debt:"💳 Debito"},exitSaved:"Tornare al menu principale? La partita verrà salvata per continuarla."},
+pt:{playBots:"Jogar com bots",joinCode:"Entrar com código",cont:"Continuar partida",how:"Como jogar",stats:"Estatísticas",sound:"Som",theme:"Tema",needName:"Escreva seu nome para continuar",
+howText:"<h3>❓ Como jogar</h3><div>🎲 Jogue os dados e avance pelo tabuleiro.<br>🏙️ Compre cidades e museus; quando outro jogador cair neles, ele paga aluguel a você.<br>🌍 Ter todas as cidades de um continente dobra o aluguel.<br>🎓 As cartas educativas ensinam finanças e dão ou tiram fichas.<br>🏆 Vence quem tiver mais patrimônio (fichas + propriedades) ao fim das rodadas ou ao ficar sozinho.<br><small>Fichas virtuais sem valor real.</small></div>",
+stG:"Partidas",stW:"Vitórias",stS:"Sequência atual",stB:"melhor",stBest:"Melhor patrimônio",ach:"Conquistas",a1:"Primeira vitória",a2:"Sequência de 3 vitórias",a3:"Colecionador: 10 propriedades em uma partida",a4:"Estudioso: 20 cartas aprendidas",
+learned:"Você aprendeu",quiz:"Miniquiz",qq:"Que conceito isto descreve?",qscore:"Você acertou {0} de {1}",next:"Próxima",
+waBtn:"Compartilhar no WhatsApp",waText:"Entre na minha partida de Imperio Global! Código da sala: {0}\n{1}",l_back:"{0} voltou à partida",fullset:"com o continente inteiro",rentNow:"Aluguel atual",
+cat:{save:"💰 Poupança",infl:"📈 Inflação",comp:"🌱 Juros compostos",debt:"💳 Dívida"},exitSaved:"Voltar ao menu principal? Sua partida será salva para continuar depois."}
+};
+Object.keys(UI4).forEach(l=>Object.assign(UI[l],UI4[l]));
 const LOGT={dice:'🎲 {0}: {1}+{2}'};
 const NAMEUI={
 es:{nm1:'Tu nombre',nmloc:'Nombres de los jugadores (opcional)'},
@@ -194,7 +270,15 @@ const CARDS=[
 {m:-25,ins:1,tx:{es:'Seguro|Pagaste una prima pequeña. Tu seguro cubrirá la próxima pérdida de una tarjeta.',en:'Insurance|You paid a small premium. Your insurance will cover the next loss from a card.',fr:'Assurance|Tu as payé une petite prime. Ton assurance couvrira la prochaine perte d\'une carte.',it:'Assicurazione|Hai pagato un piccolo premio. La tua assicurazione coprirà la prossima perdita da una carta.',pt:'Seguro|Você pagou um prêmio pequeno. Seu seguro cobrirá a próxima perda de uma carta.'}},
 {m:45,tx:{es:'Reinvertir|Reinvertiste las ganancias en tu negocio en lugar de gastarlas. El crecimiento nace de reinvertir.',en:'Reinvest|You reinvested profits in your business instead of spending them. Growth comes from reinvesting.',fr:'Réinvestir|Tu as réinvesti les bénéfices dans ton entreprise au lieu de les dépenser. La croissance vient du réinvestissement.',it:'Reinvestire|Hai reinvestito gli utili nella tua attività invece di spenderli. La crescita nasce dal reinvestire.',pt:'Reinvestir|Você reinvestiu os lucros no negócio em vez de gastá-los. O crescimento nasce do reinvestimento.'}},
 {m:30,tx:{es:'Negociar|Negociaste un mejor plazo con tu proveedor. Negociar con respeto crea relaciones de largo plazo.',en:'Negotiate|You negotiated better terms with your supplier. Respectful negotiation builds long-term relationships.',fr:'Négocier|Tu as négocié de meilleures conditions avec ton fournisseur. Négocier avec respect crée des relations durables.',it:'Negoziare|Hai negoziato condizioni migliori con il fornitore. Negoziare con rispetto crea relazioni a lungo termine.',pt:'Negociar|Você negociou melhores condições com o fornecedor. Negociar com respeito cria relações de longo prazo.'}},
-{m:40,c:1,tx:{es:'Educación continua|Dedicaste tiempo a aprender una nueva habilidad. Invertir en ti mismo da el mejor rendimiento.',en:'Keep learning|You spent time learning a new skill. Investing in yourself gives the best return.',fr:'Formation continue|Tu as consacré du temps à apprendre une nouvelle compétence. Investir en toi rapporte le plus.',it:'Formazione continua|Hai dedicato tempo a imparare una nuova competenza. Investire su te stesso rende di più.',pt:'Educação contínua|Você dedicou tempo a aprender uma nova habilidade. Investir em si mesmo dá o melhor retorno.'}}
+{m:40,c:1,tx:{es:'Educación continua|Dedicaste tiempo a aprender una nueva habilidad. Invertir en ti mismo da el mejor rendimiento.',en:'Keep learning|You spent time learning a new skill. Investing in yourself gives the best return.',fr:'Formation continue|Tu as consacré du temps à apprendre une nouvelle compétence. Investir en toi rapporte le plus.',it:'Formazione continua|Hai dedicato tempo a imparare una nuova competenza. Investire su te stesso rende di più.',pt:'Educação contínua|Você dedicou tempo a aprender uma nova habilidade. Investir em si mesmo dá o melhor retorno.'}},
+{m:30,k:'save',tx:{es:"Ahorro automático|Programaste una transferencia automática a tu cuenta de ahorro cada mes. Lo que no ves, no lo gastas.",en:"Automatic saving|You set up an automatic transfer to your savings account every month. What you do not see, you do not spend.",fr:"Épargne automatique|Tu as programmé un virement automatique vers ton compte d'épargne chaque mois. Ce que tu ne vois pas, tu ne le dépenses pas.",it:"Risparmio automatico|Hai programmato un bonifico automatico verso il conto risparmio ogni mese. Ciò che non vedi, non lo spendi.",pt:"Poupança automática|Você programou uma transferência automática para sua conta de poupança todo mês. O que você não vê, você não gasta."}},
+{m:35,k:'save',tx:{es:"Regla 50/30/20|Destinas 50% a necesidades, 30% a deseos y 20% a ahorro. Una regla simple para ordenar tu presupuesto.",en:"50/30/20 rule|You assign 50% to needs, 30% to wants and 20% to savings. A simple rule to organize your budget.",fr:"Règle 50/30/20|Tu consacres 50 % aux besoins, 30 % aux envies et 20 % à l'épargne. Une règle simple pour organiser ton budget.",it:"Regola 50/30/20|Destini il 50% ai bisogni, il 30% ai desideri e il 20% al risparmio. Una regola semplice per organizzare il budget.",pt:"Regra 50/30/20|Você destina 50% às necessidades, 30% aos desejos e 20% à poupança. Uma regra simples para organizar o orçamento."}},
+{m:30,k:'infl',tx:{es:"Protegerte de la inflación|Pusiste parte de tu dinero en inversiones que suben con los precios. Así tu poder de compra se mantiene.",en:"Beat inflation|You put part of your money in investments that rise with prices. That way your buying power holds up.",fr:"Se protéger de l'inflation|Tu as placé une partie de ton argent dans des investissements qui suivent les prix. Ton pouvoir d'achat se maintient.",it:"Proteggersi dall'inflazione|Hai messo parte del denaro in investimenti che crescono con i prezzi. Così il tuo potere d'acquisto resta.",pt:"Proteger-se da inflação|Você colocou parte do dinheiro em investimentos que sobem com os preços. Assim seu poder de compra se mantém."}},
+{m:-30,k:'infl',tx:{es:"Precios que suben|Tu comida cuesta hoy más que el año pasado. Revisa tus gastos fijos cada año y ajústalos.",en:"Rising prices|Your groceries cost more today than last year. Review your fixed expenses every year and adjust them.",fr:"Prix en hausse|Tes courses coûtent plus cher qu'il y a un an. Revois tes dépenses fixes chaque année et ajuste-les.",it:"Prezzi in aumento|La spesa costa più di un anno fa. Rivedi ogni anno le spese fisse e adeguale.",pt:"Preços em alta|Suas compras custam hoje mais que no ano passado. Revise seus gastos fixos todo ano e ajuste-os."}},
+{m:55,k:'comp',tx:{es:"Empieza temprano|Ahorrar poco hoy rinde más que ahorrar mucho dentro de diez años. El tiempo multiplica tu dinero.",en:"Start early|Saving a little today beats saving a lot ten years from now. Time multiplies your money.",fr:"Commence tôt|Épargner peu aujourd'hui rapporte plus qu'épargner beaucoup dans dix ans. Le temps multiplie ton argent.",it:"Comincia presto|Risparmiare poco oggi rende più che risparmiare molto fra dieci anni. Il tempo moltiplica il tuo denaro.",pt:"Comece cedo|Poupar pouco hoje rende mais que poupar muito daqui a dez anos. O tempo multiplica seu dinheiro."}},
+{m:40,k:'comp',tx:{es:"Regla del 72|Divide 72 entre la tasa de interés y sabrás en cuántos años se duplica tu dinero.",en:"Rule of 72|Divide 72 by the interest rate and you will know in how many years your money doubles.",fr:"Règle des 72|Divise 72 par le taux d'intérêt et tu sauras en combien d'années ton argent double.",it:"Regola del 72|Dividi 72 per il tasso d'interesse e saprai in quanti anni il tuo denaro raddoppia.",pt:"Regra dos 72|Divida 72 pela taxa de juros e você saberá em quantos anos seu dinheiro dobra."}},
+{m:25,k:'debt',tx:{es:"Deuda más cara primero|Pagaste primero la deuda con mayor interés y ahorraste dinero en intereses.",en:"Costliest debt first|You paid off the debt with the highest interest first and saved money on interest.",fr:"La dette la plus chère d'abord|Tu as remboursé d'abord la dette au taux le plus élevé et économisé des intérêts.",it:"Prima il debito più caro|Hai estinto per primo il debito con l'interesse più alto e risparmiato sugli interessi.",pt:"Dívida mais cara primeiro|Você pagou primeiro a dívida com juros mais altos e economizou em juros."}},
+{m:-60,k:'debt',tx:{es:"Solo el pago mínimo|Pagaste solo el mínimo de la tarjeta y los intereses crecieron. Paga más que el mínimo siempre que puedas.",en:"Minimum payment only|You paid only the card minimum and the interest kept growing. Pay more than the minimum whenever you can.",fr:"Paiement minimum seulement|Tu n'as payé que le minimum de la carte et les intérêts ont grossi. Paie plus que le minimum dès que tu peux.",it:"Solo il pagamento minimo|Hai pagato solo il minimo della carta e gli interessi sono cresciuti. Paga più del minimo quando puoi.",pt:"Apenas o pagamento mínimo|Você pagou só o mínimo do cartão e os juros cresceram. Pague mais que o mínimo sempre que puder."}}
 ];
 const CCOL=['#8d6e63','#e53935','#fb8c00','#43a047','#1e88e5','#8e24aa'];
 const PCOL=['#ffeb3b','#f44336','#4caf50','#03a9f4'];
@@ -225,18 +309,13 @@ function modal(html,label,cb){const btn='<div class="btns" style="margin-top:12p
  if(cp&&$('board')){cp.innerHTML='<div class="pbox">'+html+btn+'</div>';cp.style.display='flex';popBlock=!!cb;
   $('mok').onclick=()=>{cp.style.display='none';popBlock=false;cb&&cb();};return;}
  const m=$('modal');$('mbox').innerHTML=html+btn;m.style.display='flex';$('mok').onclick=()=>{m.style.display='none';cb&&cb();};}
-function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;try{localStorage.setItem('ig_lang',lang);}catch(e){}document.documentElement.lang=lang;if(G)render();else if(!ROOM)showSetup();};}
+function setupLang(){const s=$('lang');s.innerHTML=Object.keys(LANGS).map(k=>'<option value="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k]+'</option>').join('');s.onchange=()=>{lang=s.value;try{localStorage.setItem('ig_lang',lang);}catch(e){}document.documentElement.lang=lang;if(G)render();else if(!ROOM){const pn=$('pn');if(pn){try{localStorage.setItem('ig_name',clean(pn.value));}catch(e){}}showSetup();}};}
 function leave(){resetNet();showSetup();}
-function showSetup(){document.body.classList.remove('playing');freeOrient();try{$('xpop').style.display='none';}catch(e){}try{if(history.state&&history.state.g)history.back();}catch(e){}G=null;$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().sub+'</div><label>'+U().humans+'</label><select id="nh"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><label>'+U().bots+'</label><select id="nb"><option>0</option><option>1</option><option>2</option><option>3</option></select><div id="lnames"></div><br><br><button id="go" style="width:100%">'+U().start+'</button><hr style="margin:16px 0;border:0;border-top:1px solid #2c5a99"><div>🌐 '+U().online+'</div><label>'+U().nm1+'</label><input id="pn" maxlength="12" placeholder="J1" value="'+savedName()+'" style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:0"><button id="mk" class="sec" style="width:100%;margin-top:8px">'+U().create+'</button><label>'+U().code+'</label><input id="cd" maxlength="5" style="width:100%;padding:10px;font-size:18px;text-transform:uppercase;border-radius:10px;border:0"><button id="jn" class="sec" style="width:100%;margin-top:8px">'+U().join+'</button><div class="note">'+U().note+'</div></div>';
-const drawLN=()=>{const old=[...document.querySelectorAll('.ln')].map(e=>e.value);const n=+$('nh').value;let s='<label>'+U().nmloc+'</label>';for(let i=0;i<n;i++)s+='<input class="ln" maxlength="12" placeholder="J'+(i+1)+'" value="'+clean(old[i])+'" style="width:100%;padding:8px;font-size:15px;border-radius:10px;border:0;margin-bottom:4px">';$('lnames').innerHTML=s;};
-$('nh').onchange=drawLN;drawLN();
-$('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;const names=[...document.querySelectorAll('.ln')].map(e=>clean(e.value));newGame(h,b,names);};
-$('mk').onclick=createRoom;$('jn').onclick=()=>{const c=($('cd').value||'').trim().toUpperCase();if(c.length>=4)joinRoom(c);};}
 function newGame(h,b,names){const ps=[];for(let i=0;i<h+b;i++)ps.push({name:i<h?((names&&names[i])||'J'+(i+1)):'Bot'+(i-h+1),cash:START_CASH,pos:0,cit:0,bot:i>=h,alive:true,skip:false,ins:false,col:PCOL[i]});
-G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;buildBoard();startTurn();}
+G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1,learned:[]};resShown=false;buildBoard();startTurn();}
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
-function lobby(code){document.body.classList.remove('playing');$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><h3>'+U().lobbyH+'</h3><div>'+U().share+'</div><div style="font-size:34px;letter-spacing:6px;font-weight:800;margin:10px 0">'+code+'</div><div id="lp"></div><br><button id="st" style="width:100%">'+U().start+'</button><br><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';
- $('lv').onclick=leave;$('st').onclick=startOnline;lobbyUpdate(code);}
+function lobby(code){document.body.classList.remove('playing');$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><h3>'+U().lobbyH+'</h3><div>'+U().share+'</div><div style="font-size:34px;letter-spacing:6px;font-weight:800;margin:10px 0">'+code+'</div><div id="lp"></div><br><button class="sec" id="wa" style="width:100%;margin-bottom:8px">📲 '+U().waBtn+'</button><button id="st" style="width:100%">'+U().start+'</button><br><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';
+ $('lv').onclick=leave;$('st').onclick=startOnline;$('wa').onclick=()=>{try{window.open('https://wa.me/?text='+encodeURIComponent(fmt(U().waText,code,location.origin+location.pathname)),'_blank');}catch(e){}};lobbyUpdate(code);}
 function onHostData(c,d){if(!d)return;if(d.t==='hello'){c.pname=clean(d.name);lobbyUpdate();return;}if(!G||d.t!=='act')return;const i=G.ps.findIndex(p=>p.pid===c.peer);if(i!==G.cur)return;doAct(d.a);}
 function waitScreen(you,names){document.body.classList.remove('playing');$('app').innerHTML='<h1>🌍 Imperio Global</h1><div class="setup"><div>'+U().waitHost+'</div><br><div>'+(names?names.map((x,k)=>(k===you?'<b>👤 '+clean(x)+'</b>':'👤 '+clean(x))).join('<br>'):'')+'</div><br><button class="sec" id="lv" style="width:100%">'+U().leave+'</button></div>';$('lv').onclick=leave;}
 function doAct(a){if(a==='roll')roll();else if(a==='buy')buy();else if(a==='skip')skipBuy();else if(a==='end')endTurn();}
@@ -256,7 +335,7 @@ function resetNet(){
  try{if(fbOK()&&r){
   if(wasHost)FB.updateDoc(FB.doc(FB.db,'rooms',r),{status:'closed'}).catch(()=>{});
   else if(wasOnline&&uid)FB.deleteDoc(FB.doc(FB.db,'rooms',r,'players',uid)).catch(()=>{});}}catch(e){}
- ROOM=null;conns=[];ONLINE=false;HOST=false;MYIDX=-1;resShown=false;G=null;lastCard=null;cardN=0;pendCard=null;pstate={};hbChanged=0;}
+ ROOM=null;conns=[];ONLINE=false;HOST=false;MYIDX=-1;resShown=false;G=null;lastCard=null;cardN=0;pendCard=null;pstate={};hbChanged=0;rxSeen={};}
 async function createRoom(){
  if(!fbOK()){modal(U().errLib);return;}
  if($('pn'))HNAME=getName();
@@ -277,7 +356,8 @@ function watchGuests(){
  unsubs.push(FB.onSnapshot(FB.collection(FB.db,'rooms',ROOM,'players'),snap=>{
   const arr=[],now=Date.now(),ids={};
   snap.forEach(d=>{if(d.id===MYUID)return;const v=d.data()||{};ids[d.id]=1;const o=pstate[d.id];if(!o||o.v!==v.seen)pstate[d.id]={v:v.seen,t:now};
-   arr.push({peer:d.id,pname:clean(v.name),joined:v.joined||0});});
+   arr.push({peer:d.id,pname:clean(v.name),joined:v.joined||0});
+   if(G&&v.react&&v.react.n!==rxSeen[d.id]){rxSeen[d.id]=v.react.n;const gi=G.ps.findIndex(p=>p.pid===d.id);if(gi>=0)setReact(gi,v.react.e);}});
   Object.keys(pstate).forEach(k=>{if(!ids[k])delete pstate[k];});
   arr.sort((a,b)=>a.joined-b.joined);
   if(!G){conns=arr.slice(0,3);lobbyUpdate();}
@@ -297,7 +377,7 @@ function checkGuests(){
  if(!G||G.over||!HOST)return;const now=Date.now();
  G.ps.forEach((p,i)=>{if(i===0)return;const o=pstate[p.pid];const stale=!o||now-o.t>STALE;
   if(stale){if(!p.bot)onHostClose({peer:p.pid});}
-  else if(p.dc){p.dc=false;p.bot=false;render();}});}
+  else if(p.dc){p.dc=false;p.bot=false;log('l_back',p.name);render();}});}
 function lobbyUpdate(){if(!$('lp'))return;const n=1+conns.length;
  const nms=[HNAME||'J1'].concat(conns.map((x,k)=>clean(x.pname)||'J'+(k+2)));
  $('lp').innerHTML=U().pcount+': '+n+'/4<br>'+nms.map(x=>'👤 '+x).join('<br>');$('st').disabled=n<2;
@@ -305,7 +385,7 @@ function lobbyUpdate(){if(!$('lp'))return;const n=1+conns.length;
 function startOnline(){
  if(!HOST||!ROOM||conns.length<1)return;const ps=[];const n=1+conns.length;
  for(let i=0;i<n;i++)ps.push({name:nameFor(i,ps),pid:i===0?'host':conns[i-1].peer,cash:START_CASH,pos:0,cit:0,bot:false,alive:true,skip:false,ins:false,col:PCOL[i]});
- G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1};resShown=false;
+ G={ps,cur:0,owners:{},phase:'roll',log:[],over:false,round:1,learned:[]};resShown=false;
  const roster=[{uid:MYUID,name:ps[0].name}].concat(conns.map((x,k)=>({uid:x.peer,name:ps[k+1].name})));
  FB.updateDoc(rref(),{status:'playing',roster:roster}).catch(()=>{});
  buildBoard();startTurn();}
@@ -370,25 +450,155 @@ function act(a){
   FB.addDoc(FB.collection(FB.db,'rooms',ROOM,'acts'),{uid:MYUID,a:a,expireAt:exp()}).catch(e=>console.warn(e));return;}
  doAct(a);}
 function askExit(){const x=$('xpop');if(!x||!$('board'))return;
- $('xbox').innerHTML='<h3>'+U().exitq+'</h3>'+((ONLINE&&HOST)?'<div>'+U().exitHost+'</div>':'')+'<div class="btns col" style="margin-top:12px"><button class="sec" id="xs">'+U().stay+'</button><button id="xo">'+U().exitgo+'</button></div>';
+ $('xbox').innerHTML='<h3>'+(ONLINE?U().exitq:U().exitSaved)+'</h3>'+((ONLINE&&HOST)?'<div>'+U().exitHost+'</div>':'')+'<div class="btns col" style="margin-top:12px"><button class="sec" id="xs">'+U().stay+'</button><button id="xo">'+U().exitgo+'</button></div>';
  x.style.display='flex';
  $('xs').onclick=()=>{x.style.display='none';};
  $('xo').onclick=()=>{x.style.display='none';leave();};}
 function pushGame(){try{if(!(history.state&&history.state.g))history.pushState({g:1},'');}catch(e){}}
 try{window.addEventListener('popstate',()=>{if(document.body.classList.contains('playing')){try{history.pushState({g:1},'');}catch(e){}askExit();}});}catch(e){}
+/* ===== MEJORAS: sonido, tema, logo, mapa, estadisticas, guardado ===== */
+let vis=[],stepT=null,statsDone=false,shownReact=0,lastOwn=null,toastT=null,rxSeen={},AC=null;
+const REACT=['👍','😂','😮','😢','🎉'];
+const SAVEK='ig_save';
+const CATMAP={'Presupuesto':'save','Fondo de emergencia':'save','Págate primero':'save','Meta de ahorro':'save','Interés compuesto':'comp','Reinvertir':'comp','Inflación':'infl','Deuda cara':'debt'};
+CARDS.forEach(c=>{const t=c.tx.es.split('|')[0];if(!c.k&&CATMAP[t])c.k=CATMAP[t];});
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* --- sonido y vibracion --- */
+function soundOn(){try{return localStorage.getItem('ig_sound')!=='0';}catch(e){return true;}}
+function setSound(v){try{localStorage.setItem('ig_sound',v?'1':'0');}catch(e){}}
+function vib(ms){try{if(soundOn()&&navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+function sfx(n){if(!soundOn())return;try{
+ if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();}
+ if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+ const tn=(f,s,d,ty,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t+s);g.gain.exponentialRampToValueAtTime(v||0.12,t+s+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+s+d);
+  o.connect(g);g.connect(AC.destination);o.start(t+s);o.stop(t+s+d+0.02);};
+ if(n==='step')tn(520,0,0.05,'triangle',0.05);
+ else if(n==='dice'){for(let k=0;k<5;k++)tn(180+Math.random()*220,k*0.06,0.05,'square',0.06);}
+ else if(n==='buy'){tn(660,0,0.12,'sine',0.14);tn(880,0.1,0.2,'sine',0.14);}
+ else if(n==='card'){tn(784,0,0.15,'sine',0.12);tn(1047,0.12,0.25,'sine',0.12);}
+ else if(n==='win'){[523,659,784,1047].forEach((f,k)=>tn(f,k*0.14,0.3,'sine',0.14));}
+ else if(n==='click')tn(600,0,0.05,'sine',0.08);
+}catch(e){}}
+/* --- tema claro / oscuro y mapa de fondo --- */
+function isLight(){try{return localStorage.getItem('ig_theme')==='light';}catch(e){return false;}}
+function applyTheme(){document.body.classList.toggle('light',isLight());try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=isLight()?'#e8f1fb':'#0b1f3a';}catch(e){}}
+function setTheme(light){try{localStorage.setItem('ig_theme',light?'light':'dark');}catch(e){}applyTheme();}
+function initMap(){try{
+ const P='M12 24L40 20L85 18L120 30L128 43L113 46L104 55L99 65L90 72L100 82L83 75L70 62L50 52L35 42L20 38Z M130 12L160 8L165 20L148 28L135 22Z M100 85L118 82L135 95L128 115L118 135L112 150L105 145L103 120L95 100Z M172 38L185 30L205 32L215 38L205 48L190 52L178 50Z M170 58L195 55L215 65L222 85L212 105L200 120L190 118L180 100L172 80L165 68Z M205 30L240 22L290 25L320 35L315 55L295 70L285 85L270 78L255 70L245 60L225 60L215 50Z M295 100L320 98L335 108L328 125L305 128L293 115Z';
+ const mk=c=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180"><path d="'+P+'" fill="'+c+'"/></svg>')+'")';
+ const r=document.documentElement.style;r.setProperty('--mapD',mk('rgba(255,255,255,0.08)'));r.setProperty('--mapL',mk('rgba(13,71,161,0.09)'));}catch(e){}}
+/* --- logo (SVG con globo que gira) --- */
+function logoSVG(sz,id){return '<svg viewBox="0 0 200 200" width="'+sz+'" height="'+sz+'" class="lg"><defs><radialGradient id="gg'+id+'" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#64b5f6"/><stop offset="1" stop-color="#0d47a1"/></radialGradient><clipPath id="gc'+id+'"><circle cx="100" cy="122" r="56"/></clipPath></defs>'
++'<circle cx="100" cy="122" r="56" fill="url(#gg'+id+')" stroke="#e3f2fd" stroke-width="2.5"/>'
++'<g clip-path="url(#gc'+id+')"><path d="M62 112l16-10 20 3 6 14-9 18 4 14-9 10-8-12-6-20z" fill="#43a047"/><path d="M112 96l24-8 18 10 6 18-16 8-8 18-10 6-6-18z" fill="#43a047"/>'
++'<g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"><ellipse class="m1" cx="100" cy="122" rx="25" ry="56"/><ellipse class="m2" cx="100" cy="122" rx="45" ry="56"/><line x1="44" y1="122" x2="156" y2="122"/><line x1="52" y1="100" x2="148" y2="100"/><line x1="52" y1="144" x2="148" y2="144"/></g></g>'
++'<path d="M70 66L66 34L86 50L100 28L114 50L134 34L130 66Z" fill="#ffc107" stroke="#b07c00" stroke-width="3" stroke-linejoin="round"/><rect x="68" y="64" width="64" height="10" rx="4" fill="#ffc107" stroke="#b07c00" stroke-width="3"/><circle cx="66" cy="34" r="5" fill="#fff8d6"/><circle cx="100" cy="28" r="5" fill="#fff8d6"/><circle cx="134" cy="34" r="5" fill="#fff8d6"/></svg>';}
+/* --- estadisticas y logros --- */
+function loadStats(){try{return Object.assign({g:0,w:0,st:0,bst:0,best:0,props:0,cards:0},JSON.parse(localStorage.getItem('ig_stats')||'{}'));}catch(e){return {g:0,w:0,st:0,bst:0,best:0,props:0,cards:0};}}
+function saveStats(s){try{localStorage.setItem('ig_stats',JSON.stringify(s));}catch(e){}}
+function propsOf(i){let n=0;for(const k in G.owners)if(G.owners[k]===i)n++;return n;}
+function recordStats(rows){if(statsDone)return;statsDone=true;const me=ONLINE?MYIDX:0;const s=loadStats();s.g++;
+ const mine=rows.find(r=>r.i===me);
+ if(mine&&rows[0].i===me){s.w++;s.st++;s.bst=Math.max(s.bst,s.st);}else s.st=0;
+ if(mine){s.best=Math.max(s.best,mine.n);s.props=Math.max(s.props,mine.pr);}
+ s.cards+=(G.learned||[]).length;saveStats(s);}
+function showStats(){const s=loadStats();const A=[[s.w>=1,'a1'],[s.bst>=3,'a2'],[s.props>=10,'a3'],[s.cards>=20,'a4']];
+ modal('<h3>📊 '+U().stats+'</h3><div>'+U().stG+': <b>'+s.g+'</b></div><div>'+U().stW+': <b>'+s.w+'</b></div><div>'+U().stS+': <b>'+s.st+'</b> ('+U().stB+': '+s.bst+')</div><div>'+U().stBest+': <b>'+s.best+'</b></div><h3 style="margin-top:12px">🏅 '+U().ach+'</h3>'+A.map(a=>'<div>'+(a[0]?'✅':'🔒')+' '+U()[a[1]]+'</div>').join(''),U().ok);}
+function showHow(){modal(U().howText,U().ok);}
+/* --- guardado de la partida local --- */
+function hasSave(){try{const s=JSON.parse(localStorage.getItem(SAVEK)||'null');return !!(s&&s.G&&s.G.ps&&!s.G.over);}catch(e){return false;}}
+function saveGame(){if(ONLINE||!G)return;try{if(G.over)localStorage.removeItem(SAVEK);else localStorage.setItem(SAVEK,JSON.stringify({G:G}));}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVEK);}catch(e){}}
+function continueGame(){try{G=JSON.parse(localStorage.getItem(SAVEK)).G;}catch(e){G=null;return;}
+ ONLINE=false;HOST=false;resShown=false;buildBoard();resume();}
+function resume(){if(!G)return;const p=cur();render();
+ if(G.phase==='moving'){land();return;}
+ if(p.bot){if(G.phase==='roll')setTimeout(roll,700);
+  else if(G.phase==='buy')setTimeout(()=>{const t=tiles[p.pos];(p.cash>=t.price+150)?buy():skipBuy();},700);
+  else if(G.phase==='end')setTimeout(endTurn,700);}}
+/* --- movimiento de fichas casilla a casilla --- */
+function initVis(){G.ps.forEach((q,i)=>{if(vis[i]===undefined||!q.alive)vis[i]=q.pos;});}
+function drawTokens(){if(!G)return;tiles.forEach((t,i)=>{const k=$('k'+i);
+ if(k)k.innerHTML=G.ps.map((q,qi)=>q.alive&&vis[qi]===i?'<i style="background:'+q.col+'"></i>':'').join('');
+ const e=$('t'+i);if(e)e.classList.toggle('here',!G.over&&vis[G.cur]===i);});}
+function kick(){if(stepT||!G)return;if(!G.ps.some((q,i)=>q.alive&&vis[i]!==q.pos))return;
+ stepT=setInterval(()=>{if(!G){clearInterval(stepT);stepT=null;return;}let mv=false;
+  G.ps.forEach((q,i)=>{if(!q.alive){vis[i]=q.pos;return;}if(vis[i]===q.pos)return;
+   const d=(q.pos-vis[i]+40)%40;if(d>12){vis[i]=q.pos;}else{vis[i]=(vis[i]+1)%40;mv=true;}});
+  if(mv)sfx('step');drawTokens();if(!mv){clearInterval(stepT);stepT=null;}},150);}
+/* --- reacciones (en linea) --- */
+function toast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.className='show';clearTimeout(toastT);toastT=setTimeout(()=>{t.className='';},2300);sfx('click');}
+function setReact(i,e){if(!G||!REACT.includes(e)||!G.ps[i])return;G.react={n:((G.react&&G.react.n)||0)+1,i:i,e:e};render();}
+function sendReact(e){if(!ONLINE)return;if(HOST){setReact(0,e);}
+ else if(fbOK()&&ROOM&&MYUID){FB.updateDoc(FB.doc(FB.db,'rooms',ROOM,'players',MYUID),{react:{e:e,n:Date.now()}}).catch(()=>{});}}
+function checkReact(){if(!G||!G.react)return;if(G.react.n!==shownReact){shownReact=G.react.n;if(G.ps[G.react.i])toast(G.ps[G.react.i].name+' '+G.react.e);}}
+/* --- pantalla de inicio --- */
+function showSetup(){document.body.classList.remove('playing');freeOrient();try{$('xpop').style.display='none';}catch(e){}try{if(history.state&&history.state.g)history.back();}catch(e){}G=null;
+ const sv=hasSave();
+ $('app').innerHTML='<div class="home">'+logoSVG(150,'h')+'<h1 class="ttl">Imperio Global</h1><div class="tag">'+U().sub+'</div>'
+ +'<div class="card"><label for="pn">'+U().nm1+'</label><input id="pn" maxlength="12" autocomplete="off" placeholder="'+U().nm1+'" value="'+savedName()+'"><div id="nerr" class="err"></div>'
+ +'<button class="big" id="hBots">🤖 '+U().playBots+'</button>'
+ +'<button class="big sec" id="hMk">🌐 '+U().create+'</button>'
+ +'<button class="big sec" id="hJn">🔑 '+U().joinCode+'</button>'
+ +'<div id="jbox" class="jbox" style="display:none"><input id="cd" maxlength="5" placeholder="'+U().code+'" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button id="jgo">'+U().join+'</button></div>'
+ +(sv?'<button class="big cont" id="hCont">▶ '+U().cont+'</button>':'')
+ +'</div><div class="tools"><button class="sec t" id="tHow">❓ '+U().how+'</button><button class="sec t" id="tStats">📊 '+U().stats+'</button><button class="sec t" id="tSnd">'+(soundOn()?'🔊':'🔇')+' '+U().sound+'</button><button class="sec t" id="tThm">'+(isLight()?'🌙':'☀️')+' '+U().theme+'</button></div><div class="note">'+U().note+'</div></div>';
+ const nm=()=>{const v=clean($('pn').value);if(!v){$('nerr').textContent=U().needName;$('pn').classList.add('bad');$('pn').focus();return null;}
+  $('nerr').textContent='';$('pn').classList.remove('bad');try{localStorage.setItem('ig_name',v);}catch(e){}return v;};
+ $('hBots').onclick=()=>{sfx('click');const v=nm();if(v)showLocal(v);};
+ $('hMk').onclick=()=>{sfx('click');if(nm())createRoom();};
+ $('hJn').onclick=()=>{sfx('click');if(!nm())return;$('jbox').style.display='flex';$('cd').focus();};
+ $('jgo').onclick=()=>{if(!nm())return;const c=($('cd').value||'').trim().toUpperCase();if(c.length>=4)joinRoom(c);};
+ if($('hCont'))$('hCont').onclick=continueGame;
+ $('tHow').onclick=showHow;$('tStats').onclick=showStats;
+ $('tSnd').onclick=()=>{setSound(!soundOn());$('tSnd').textContent=(soundOn()?'🔊':'🔇')+' '+U().sound;sfx('click');};
+ $('tThm').onclick=()=>{setTheme(!isLight());$('tThm').textContent=(isLight()?'🌙':'☀️')+' '+U().theme;};}
+function showLocal(name){
+ $('app').innerHTML='<div class="home"><h2 class="ttl2">🤖 '+U().playBots+'</h2><div class="card"><label>'+U().humans+'</label><select id="nh"><option selected>1</option><option>2</option><option>3</option><option>4</option></select><label style="margin-top:10px">'+U().bots+'</label><select id="nb"><option>0</option><option selected>1</option><option>2</option><option>3</option></select><div id="lnames"></div><button class="big" id="go">'+U().start+'</button><button class="big sec" id="bk">← '+U().back+'</button></div></div>';
+ const drawLN=()=>{const old=[...document.querySelectorAll('.ln')].map(e=>e.value);const n=+$('nh').value;let s='';for(let i=1;i<n;i++)s+='<input class="ln" maxlength="12" placeholder="J'+(i+1)+'" value="'+clean(old[i-1])+'">';$('lnames').innerHTML=n>1?'<label style="margin-top:10px">'+U().nmloc+'</label>'+s:'';};
+ $('nh').onchange=drawLN;drawLN();
+ $('go').onclick=()=>{let h=+$('nh').value,b=+$('nb').value;if(h+b>4)b=4-h;if(h+b<2)b=2-h;const names=[name].concat([...document.querySelectorAll('.ln')].map(e=>clean(e.value)));newGame(h,b,names);};
+ $('bk').onclick=showSetup;}
+/* --- fin de partida: ranking, resumen y cuestionario --- */
+function results(){const rows=G.ps.map((p,i)=>({p,i,n:p.alive?net(p):0,pr:p.alive?propsOf(i):0})).sort((a,b)=>b.n-a.n);
+ const med=['🥇','🥈','🥉','4️⃣'];
+ let h='<h3>🏆 '+U().results+'</h3><div><b>'+U().winner+': '+rows[0].p.name+'</b></div><div class="rk">';
+ rows.forEach((r,k)=>{h+='<div class="rr"><span>'+med[k]+' <b>'+r.p.name+'</b> — '+U().net+': <b>'+r.n+'</b></span><span>💵 '+(r.p.alive?r.p.cash:0)+' · 🏠 '+r.pr+' · ⭐ '+r.p.cit+'</span></div>';});
+ h+='</div>';
+ const L=(G.learned||[]);
+ if(L.length)h+='<div class="lrn"><b>🎓 '+U().learned+' ('+L.length+')</b><br>'+L.slice(0,10).map(i=>CARDS[i].tx[lang].split('|')[0]).join(' · ')+'</div>';
+ G.over=true;if(ONLINE&&HOST)broadcast();
+ recordStats(rows);clearSave();sfx('win');
+ h+='<div class="btns col" style="margin-top:10px"><button class="sec" id="qz">🧠 '+U().quiz+'</button></div>';
+ modal(h,U().newgame,leave);
+ const q=$('qz');if(q)q.onclick=startQuiz;}
+function startQuiz(){const all=CARDS.map((c,i)=>i);const pick=shuffle(((G&&G.learned)||[]).slice()).slice(0,5);
+ shuffle(all.filter(i=>!pick.includes(i))).forEach(i=>{if(pick.length<5)pick.push(i);});
+ let k=0,ok=0;
+ const ask=()=>{if(k>=pick.length){modal('<h3>🧠 '+U().quiz+'</h3><div>'+fmt(U().qscore,ok,pick.length)+'</div>',U().newgame,leave);return;}
+  const ci=pick[k];const parts=CARDS[ci].tx[lang].split('|');const title=parts[0],text=parts[1];
+  const wrong=shuffle(all.filter(i=>i!==ci)).slice(0,2).map(i=>CARDS[i].tx[lang].split('|')[0]);
+  const opts=shuffle([title].concat(wrong));
+  modal('<small>'+(k+1)+'/'+pick.length+'</small><h3>🧠 '+U().qq+'</h3><div>'+text+'</div><div class="btns col" style="margin-top:10px">'+opts.map((o,j)=>'<button class="sec qo" data-o="'+j+'">'+o+'</button>').join('')+'</div>',U().next,()=>{k++;ask();});
+  let done=false;
+  document.querySelectorAll('.qo').forEach(b=>b.onclick=()=>{if(done)return;done=true;const good=opts[+b.dataset.o]===title;if(good)ok++;
+   document.querySelectorAll('.qo').forEach(x=>{x.disabled=true;if(opts[+x.dataset.o]===title)x.style.background='#2e7d32';});
+   if(!good)b.style.background='#c62828';sfx(good?'buy':'click');});};
+ ask();}
 function tryLandscape(){try{const d=document.documentElement;
  const fs=(!document.fullscreenElement&&d.requestFullscreen)?d.requestFullscreen().catch(()=>{}):Promise.resolve();
  Promise.resolve(fs).then(()=>{try{return screen.orientation.lock('landscape');}catch(e){}}).catch(()=>{});}catch(e){}}
 function freeOrient(){try{screen.orientation.unlock();}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){}}
-function buildBoard(){document.body.classList.add('playing');tryLandscape();pushGame();popBlock=false;let h='<h1>🌍 Imperio Global</h1><div id="board">';
+function buildBoard(){document.body.classList.add('playing');tryLandscape();pushGame();popBlock=false;vis=[];statsDone=false;shownReact=0;lastOwn=null;rxSeen={};let h='<h1>🌍 Imperio Global</h1><div id="board">';
 tiles.forEach((t,i)=>{const[r,c]=pos(i);let ic='',nm='',pr='',bar='';
 if(t.t==='city'){bar='<div class="bar" style="background:'+CCOL[t.c]+'"></div>';nm=t.n;pr=t.price;}
 else if(t.t==='museum'){ic='🏛️';nm=t.n;pr=t.price;}
 else if(t.t==='start'){ic='🏁';}else if(t.t==='rest'){ic='🛌';}
 else if(t.t==='free'){ic='💰';}else if(t.t==='gorest'){ic='👉';}
 else if(t.t==='tax'){ic='🧾';pr=t.amt;}else if(t.t==='card'){ic='🎓';}
-h+='<div class="tile k-'+t.t+'" id="t'+i+'" style="--pr:'+(r+1)+';--pc:'+(c+1)+';--lr:'+(c+1)+';--lc:'+(r+1)+'" data-i="'+i+'">'+bar+(ic?'<div class="ic">'+ic+'</div>':'')+'<div class="nm'+((t.n||'').length>9?' long':'')+'">'+(t.n||'')+'</div><div class="pr">'+pr+'</div><div class="tk" id="k'+i+'"></div></div>';});
-h+='<div id="center"></div><div id="cpop"></div></div>';$('app').innerHTML=h;
+h+='<div class="tile k-'+t.t+'" id="t'+i+'" style="--pr:'+(r+1)+';--pc:'+(c+1)+';--lr:'+(c+1)+';--lc:'+(r+1)+';--cc:'+(t.t==='city'?CCOL[t.c]:'#ccc')+'" data-i="'+i+'">'+bar+(ic?'<div class="ic">'+ic+'</div>':'')+'<div class="nm'+((t.n||'').length>9?' long':'')+'">'+(t.n||'')+'</div><div class="pr">'+pr+'</div><div class="tk" id="k'+i+'"></div></div>';});
+h+='<div id="center"></div><div id="cpop"></div><div id="toast"></div></div>';$('app').innerHTML=h;
 document.querySelectorAll('.tile').forEach(e=>e.onclick=()=>tileInfo(+e.dataset.i));}
 function tileName(i){const t=tiles[i];if(t.n)return t.n;const m={start:'tStart',rest:'tRest',free:'tFree',gorest:'tGo',tax:'tTax',card:'tCard'};return U()[m[t.t]];}
 function rentOf(i){const t=tiles[i],o=G.owners[i];if(o===undefined)return 0;
@@ -396,10 +606,10 @@ if(t.t==='museum'){const n=MUSEUMS.filter(m=>G.owners[m[0]]===o).length;return 2
 const all=CITIES.filter(c=>c[2]===t.c).every(c=>G.owners[c[0]]===o);return t.rent*(all?2:1);}
 function net(p){const idx=G.ps.indexOf(p);let s=p.cash;for(const k in G.owners)if(G.owners[k]===idx)s+=tiles[k].price;return s;}
 function tileInfo(i){if(popBlock)return;const t=tiles[i];let h='<h3>'+tileName(i)+'</h3>';
-if(t.t==='city'){h+='<div>'+U().c[t.c]+'</div><div>'+U().price+': '+t.price+'</div><div>'+U().rent+': '+t.rent+'</div>';}
-if(t.t==='museum'){h+='<div>'+U().price+': '+t.price+'</div><div>'+U().rent+': 25 / 50 / 100 / 200</div><div>'+U().visitors+': '+t.vis.toLocaleString(lang)+'</div>';}
+if(t.t==='city'){h+='<div><span class="dot" style="background:'+CCOL[t.c]+'"></span> '+U().c[t.c]+'</div><div>'+U().price+': <b>'+t.price+'</b></div><div>'+U().rent+': <b>'+t.rent+'</b> <small>(×2 '+U().fullset+')</small></div>';}
+if(t.t==='museum'){h+='<div>'+U().price+': <b>'+t.price+'</b></div><div>'+U().rent+': 25 / 50 / 100 / 200</div><div>'+U().visitors+': '+t.vis.toLocaleString(lang)+'</div>';}
 if(t.t==='tax')h+='<div>'+t.amt+'</div>';
-if(G&&(t.t==='city'||t.t==='museum')){const o=G.owners[i];h+='<div>'+U().owner+': '+(o===undefined?U().bank:G.ps[o].name)+'</div>';}
+if(G&&(t.t==='city'||t.t==='museum')){const o=G.owners[i];h+='<div>'+U().owner+': '+(o===undefined?U().bank:'<span class="dot" style="background:'+G.ps[o].col+'"></span> <b>'+G.ps[o].name+'</b>')+'</div>';if(o!==undefined)h+='<div>'+U().rentNow+': <b>'+rentOf(i)+'</b></div>';}
 modal(h,U().ok);}
 function log(k,...a){G.log.unshift({k:k,a:a});if(G.log.length>30)G.log.pop();}
 function logText(e){return e.k?fmt(U()[e.k],...e.a):e.a[0];}
@@ -411,7 +621,8 @@ function nextTurn(){if(G.over)return;let n=0;do{G.cur=(G.cur+1)%G.ps.length;if(G
 function roll(){if(G.phase!=='roll'||G.over)return;const p=cur();const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
 log(null,'🎲 '+p.name+': '+a+'+'+b);const old=p.pos;p.pos=(p.pos+a+b)%40;
 if(old+a+b>=40){p.cash+=SALARY;log('l_start',p.name,SALARY);}
-land();}
+G.phase='moving';G.mv=(G.mv||0)+1;const mid=G.mv;if(!p.bot)vib(40);sfx('dice');render();
+setTimeout(()=>{if(!G||G.mv!==mid||G.over)return;land();},(a+b)*150+300);}
 function pay(p,amt,to){const paid=Math.min(Math.max(p.cash,0),amt);p.cash-=amt;if(to)to.cash+=paid;
 if(p.cash<0){p.alive=false;p.cash=0;const idx=G.ps.indexOf(p);for(const k in G.owners)if(G.owners[k]===idx)delete G.owners[k];log('l_bank',p.name);checkWin();}}
 function checkWin(){const al=G.ps.filter(x=>x.alive);if(al.length===1){G.over=true;log('l_win',al[0].name);render();setTimeout(results,300);}}
@@ -430,10 +641,10 @@ function skipBuy(){if(G.phase!=='buy')return;G.phase='end';render();if(cur().bot
 function endTurn(){if(G.phase!=='end'||G.over)return;nextTurn();}
 function cardHtml(ev){const c=CARDS[ev.i];const[title,text]=c.tx[lang].split('|');
  const eff=(ev.m?'<span class="'+(ev.m>0?'pos':'neg')+'">'+(ev.m>0?'+':'')+ev.m+' '+U().cash+'</span>':'')+(ev.c?' <span class="pos">+'+ev.c+' '+U().cit+'</span>':'');
- return '<small>'+U().edu+(ev.p?' · '+ev.p:'')+'</small><h3>🎓 '+title+'</h3><div>'+text+'</div><div class="eff">'+eff+'</div>'+(ev.n?'<div class="pos">'+U().waived+'</div>':'');}
+ sfx('card');const cat=c.k?'<span class="cat">'+U().cat[c.k]+'</span> · ':'';return '<small>'+cat+U().edu+(ev.p?' · '+ev.p:'')+'</small><h3>🎓 '+title+'</h3><div>'+text+'</div><div class="eff">'+eff+'</div>'+(ev.n?'<div class="pos">'+U().waived+'</div>':'');}
 function showCard(ev){modal(cardHtml(ev),U().ok);}
 function drawCard(){const p=cur(),idx=Math.floor(Math.random()*CARDS.length),c=CARDS[idx];
-log('l_card',p.name);let m=c.m||0,note=false;
+log('l_card',p.name);if(!G.learned)G.learned=[];if(!G.learned.includes(idx))G.learned.push(idx);let m=c.m||0,note=false;
 if(c.fund&&p.cash>=400){m=0;note=true;}
 if(c.div){const pi=G.ps.indexOf(p);const cs=new Set();for(const k in G.owners)if(G.owners[k]===pi&&tiles[k].t==='city')cs.add(tiles[k].c);if(cs.size>=3){m=0;note=true;}}
 if(m<0&&p.ins&&!c.ins){m=0;p.ins=false;note=true;}
@@ -444,16 +655,12 @@ const ev={t:'card',i:idx,m:m,c:cit,n:note,p:p.name};
 if(ONLINE){fin();broadcastRaw(ev);showCard(ev);return;}
 if(p.bot){fin();return;}
 modal(cardHtml(ev),U().ok,fin);}
-function results(){const rows=G.ps.map((p,i)=>({p,n:p.alive?net(p):0})).sort((a,b)=>b.n-a.n);
-let h='<h3>🏆 '+U().results+'</h3><div><b>'+U().winner+': '+rows[0].p.name+'</b></div><br>';
-rows.forEach(r=>{h+='<div>'+r.p.name+' — '+U().net+': '+r.n+' · '+U().cit+': '+r.p.cit+'</div>';});
-G.over=true;if(ONLINE&&HOST)broadcast();modal(h,U().newgame,leave);}
-function render(){if(!G)return;const p=cur();
-tiles.forEach((t,i)=>{const e=$('t'+i);if(!e)return;e.classList.toggle('here',i===p.pos&&!G.over);const nm=e.querySelector('.nm');if(!t.n)nm.textContent=tileName(i);
- const o=G.owners[i];e.style.boxShadow=o!==undefined?'inset 0 -5px 0 '+G.ps[o].col+', inset 0 0 0 2px '+G.ps[o].col:'none';
- $('k'+i).innerHTML=G.ps.map(q=>q.alive&&q.pos===i?'<i style="background:'+q.col+'"></i>':'').join('');});
+function render(){if(!G)return;const p=cur();const oc=Object.keys(G.owners).length;if(lastOwn===null)lastOwn=oc;else if(oc>lastOwn)sfx('buy');lastOwn=oc;
+tiles.forEach((t,i)=>{const e=$('t'+i);if(!e)return;const nm=e.querySelector('.nm');if(!t.n)nm.textContent=tileName(i);
+ const o=G.owners[i];e.style.boxShadow=o!==undefined?'inset 0 -5px 0 '+G.ps[o].col+', inset 0 0 0 3px '+G.ps[o].col:'none';e.style.background=o!==undefined?'color-mix(in srgb,'+G.ps[o].col+' 32%,#f5f1e6)':'';
+ });initVis();drawTokens();kick();
 let h='<div id="cl">';G.ps.forEach((q,i)=>{h+='<div class="pl'+(i===G.cur?' cur':'')+(q.alive?'':' dead')+'"><span class="dot" style="background:'+q.col+'"></span><span>'+q.name+(q.bot?' 🤖':'')+(ONLINE&&i===MYIDX?' ◀':'')+'</span><span>💵'+q.cash+'</span><span>⭐'+q.cit+'</span></div>';});
-h+='<div class="turnline"><button class="sec mini" id="bb">← '+U().back+'</button><span><b>'+U().turn+' '+p.name+'</b> · '+G.round+'/'+MAXR+'</span></div><div id="log">'+G.log.slice(0,5).map(x=>'<div>'+logText(x)+'</div>').join('')+'</div></div><div id="cr"><div id="stage">';
+h+='<div class="turnline"><button class="sec mini" id="bb">← '+U().back+'</button><button class="sec mini" id="bs">'+(soundOn()?'🔊':'🔇')+'</button><span><b>'+U().turn+' '+p.name+'</b> · '+G.round+'/'+MAXR+'</span></div><div id="log">'+G.log.slice(0,5).map(x=>'<div>'+logText(x)+'</div>').join('')+'</div></div><div id="cr"><div id="stage">';
 if(myTurn()){
  if(G.phase==='roll')h+='<button class="bigbtn" id="b1">🎲 '+U().roll+'</button>';
  if(G.phase==='buy'){const t=tiles[p.pos];
@@ -461,9 +668,12 @@ if(myTurn()){
  if(G.phase==='end')h+='<button class="bigbtn" id="b4">'+U().end+'</button>';}
 h+='</div>';
 if(!G.over&&(!ONLINE||HOST))h+='<button class="sec" id="b5" style="padding:6px;font-size:12px">'+U().finish+'</button>';
-h+='</div>';$('center').innerHTML=h;
-const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);f('bb',askExit);
+if(ONLINE&&!G.over)h+='<div class="rx">'+REACT.map(e=>'<button class="sec" data-e="'+e+'">'+e+'</button>').join('')+'</div>';
+h+='</div>';$('center').innerHTML=h;document.querySelectorAll('.rx button').forEach(b=>b.onclick=()=>sendReact(b.dataset.e));
+const f=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};f('b1',()=>act('roll'));f('b2',()=>act('buy'));f('b3',()=>act('skip'));f('b4',()=>act('end'));f('b5',results);f('bb',askExit);f('bs',()=>{setSound(!soundOn());$('bs').textContent=soundOn()?'🔊':'🔇';sfx('click');});checkReact();saveGame();
 broadcast();}
+initMap();applyTheme();
+try{const sp=$('splash');if(sp){sp.innerHTML=logoSVG(140,'s')+'<b>Imperio Global</b>';setTimeout(()=>{try{sp.classList.add('hide');setTimeout(()=>{try{sp.remove();}catch(e){}},600);}catch(e){}},1100);}}catch(e){}
 setupLang();showSetup();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
